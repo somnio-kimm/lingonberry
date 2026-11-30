@@ -167,7 +167,7 @@ enum NativePackageVerification {
             for(const patterns of [initials,openings])if(question.options.length>=3&&patterns.size>1&&Math.max(...patterns.values())===question.options.length-1)throw new Error('Meaning Quiz has a visible answer outlier');
           }
           check.balancedMeaningQuestions=20;
-          const [{withVocabularyLearning,vocabularyLearningContent},{renderVocabularyHints},{snapshotQuestion},{listeningReadingHint}]=await Promise.all([import('./js/shared/vocabulary-learning.js'),import('./js/shared/vocabulary-learning-view.js'),import('./js/shared/question-snapshot.js'),import('./js/shared/listening.js')]);
+          const [{withVocabularyLearning,vocabularyLearningContent},{renderVocabularyHints},{snapshotQuestion}]=await Promise.all([import('./js/shared/vocabulary-learning.js'),import('./js/shared/vocabulary-learning-view.js'),import('./js/shared/question-snapshot.js')]);
           const inputProbe=createVocabularyEngine().createVocabularyPool('vocabinput',activeChoices,before.explanationLanguage).choose(undefined,drawChoiceRandom);
           if(!inputProbe)throw new Error('Vocabulary learning probe has no eligible word');
           const learned=snapshotQuestion(withVocabularyLearning(inputProbe,{language:before.targetLanguage,locale:before.explanationLanguage})),learning=vocabularyLearningContent(learned,{language:before.targetLanguage,locale:before.explanationLanguage}),learningHost=document.createElement('div');
@@ -181,8 +181,7 @@ enum NativePackageVerification {
           }finally{learningHost.remove();}
           const sourceReadings=core.entries.filter(row=>row.pronunciation).length,projectedReadings=choiceWords.filter(row=>row.pronunciation).length;
           if(sourceReadings!==projectedReadings)throw new Error('Word pronunciation projection differs');
-          const readingWord=choiceWords.find(row=>row.pronunciation&&row.pronunciation!== (row.lemma||row.hanzi));
-          check.pronunciationHints={sourceReadings,projectedReadings,supplied:readingWord?!!listeningReadingHint({kind:'word',word:readingWord,answer:readingWord.lemma||readingWord.hanzi}):false};
+          check.pronunciationData={sourceReadings,projectedReadings};
 
           const openStudyMode=async mode=>{
             document.querySelector('[data-tab=home]').click();const chineseMode=mode==='flashcards'?'flashcard':mode;
@@ -478,6 +477,7 @@ enum NativePackageVerification {
           if(language==='de'||language==='zh')baselines.set(language+':'+mode,geometry);
           else if(JSON.stringify(geometry)!==JSON.stringify(baselines.get(key)))throw new Error('Full Dictation differs from '+target+': '+language+' '+mode+' '+JSON.stringify(geometry));
           if(document.querySelector('#listening-answer').tagName!=='TEXTAREA'||document.querySelector('.listening-transcript rt'))throw new Error('Invalid answer field or early reading disclosure');
+          if(document.querySelector('#listening-reading-hint,.listening-reading'))throw new Error('Dictation shows a pronunciation hint');
           checks.push({language,mode,geometry});
         }
       }

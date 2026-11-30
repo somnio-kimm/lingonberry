@@ -493,7 +493,6 @@ html:has(.quiz-action-bar),html:has(.quiz-next-bar){scroll-padding-bottom:calc(7
 .vocab-word-trigger{display:block;width:100%;padding:0;border:0;background:transparent;color:inherit;font:inherit;text-align:inherit;cursor:pointer}
 [data-vocab-result] .quiz-next-bar{margin-top:20px}
 
-.listening-reading{font-size:20px;line-height:1.6;color:var(--secondary);margin:8px 0;overflow-wrap:anywhere}
 
 .scramble-question .sentence-translation{font-size:17px;line-height:1.65;color:var(--secondary)}
 .scramble-answer-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;min-height:44px}
