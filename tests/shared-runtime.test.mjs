@@ -23,7 +23,11 @@ test('missing device speech reports an error without claiming playback completed
 test('reports retain English form language and fallback OS diagnostics',async()=>{
  const diagnostics=await collectBugDiagnostics({app:'Learn German',webVersion:'0.1.0',uiLanguage:'ko',theme:'system',studyLevel:'A1'},{navigator:{userAgent:'iPhone OS 27_0',language:'ko',onLine:true}});
  assert.match(diagnostics,/OS: iOS 27.0/);const url=new URL(prepareBugReport({app:'Learn German',diagnostics}).url);
- assert.equal(url.searchParams.get('hl'),'en');assert.equal(url.searchParams.get('entry.582897232'),'Learn German');
+ assert.equal(url.searchParams.get('hl'),'en');
+ assert.equal(url.searchParams.get('entry.758401732'),`What happened?\n\n\nApp and device diagnostics\n${diagnostics}`);
+ assert.deepEqual([...url.searchParams.keys()],['hl','usp','entry.758401732']);
+ const blank=new URL(prepareBugReport({app:'Learn German'}).url);
+ assert.deepEqual([...blank.searchParams], [['hl','en']]);
 });
 test('shared HTML escaping protects text and attribute interpolations',async()=>{
  const {escapeHtml}=await import('../web/js/shared/ui.js');

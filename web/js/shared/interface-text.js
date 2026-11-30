@@ -10,4 +10,18 @@ Object.assign(texts.en,{wordCountLabel:'Words',installed:'Downloaded',notDownloa
 Object.assign(texts.ko,{wordCountLabel:'단어',installed:'다운로드됨',notDownloaded:'다운로드하지 않음',update:'업데이트',removeLanguage:'{language} 삭제',removeLanguageQuestion:'{language} 패키지를 삭제할까요?',removeExplanationQuestion:'{language}의 {explanation} 설명을 삭제할까요?',spaceRecovered:'확보되는 공간: {size}',chooseExplanation:'계속하려면 다운로드한 학습 언어와 설명 언어를 선택하세요.',progressKept:'학습 기록은 유지됩니다.',cancelled:'다운로드를 취소했어요.'});
 Object.assign(texts.en,{legacyPackage:'Legacy Package — Remove Only'});
 Object.assign(texts.ko,{legacyPackage:'이전 패키지 · 삭제만 가능'});
+Object.assign(texts.en,{
+ reportReview:'Review Diagnostics',
+ reportDisclosure:'If you include these details, they go to Google when the form opens. Write your report above the diagnostics.',
+ reportDetailsUnavailable:'Diagnostics are unavailable.',
+ reportBlank:'Open Blank Form',
+ reportInclude:'Open With Diagnostics',
+});
+Object.assign(texts.ko,{
+ reportReview:'진단 정보 확인',
+ reportDisclosure:'진단 정보를 포함하면 양식을 열 때 Google로 전송돼요. 양식에서 진단 정보 위에 오류 내용을 적어 주세요.',
+ reportDetailsUnavailable:'진단 정보를 가져올 수 없어요.',
+ reportBlank:'빈 양식 열기',
+ reportInclude:'진단 정보와 함께 열기',
+});
 export const interfaceText=language=>texts[language]||texts.en;

@@ -233,6 +233,15 @@ enum NativePackageVerification {
             try{const target=probe.querySelector('.translation-target'),style=target&&getComputedStyle(target);if(probe.textContent!==matched.text||!style?.textDecorationLine.includes('underline')||parseFloat(style.textDecorationThickness)!==2)throw new Error('Translation target text/style differs');check.translationTarget={matched:true,underline:style.textDecorationLine};}finally{probe.remove();}
           }
           markUxStage(before.id+':sound-open');await settingsPage();const savedSound=document.querySelector('#set-answer-sounds')?.getAttribute('aria-checked');if(!['true','false'].includes(savedSound))throw new Error('Answer Sounds setting missing');
+          if(!offline&&checks.length===0){
+            document.querySelector('#set-bug-send').click();
+            await wait(()=>document.querySelector('.report-review[open]'));
+            const preview=document.querySelector('.report-diagnostics').textContent;
+            if(!preview.includes('App: Lingonberry')||!preview.includes('OS:')||document.querySelector('#report-include').disabled)throw new Error('Bug report diagnostics are missing from the local review');
+            document.querySelector('#report-cancel').click();
+            await wait(()=>!document.querySelector('.report-review[open]'));
+            check.bugReportReview=true;
+          }
           markUxStage(before.id+':sound-toggle');document.querySelector('#set-answer-sounds').click();await wait(()=>document.querySelector('#set-answer-sounds')?.getAttribute('aria-checked')!==savedSound);const {AnswerSounds}=await import('./js/shared/answer-sounds.js');if(AnswerSounds.enabled!==(savedSound==='false'))throw new Error('Answer Sounds setting did not reach feedback service');
           markUxStage(before.id+':sound-restore');document.querySelector('#set-answer-sounds').click();await wait(()=>document.querySelector('#set-answer-sounds')?.getAttribute('aria-checked')===savedSound);check.answerSounds={settingRoundTrip:true,restored:savedSound==='true',webAudioAvailable:!!(window.AudioContext||window.webkitAudioContext)};
 

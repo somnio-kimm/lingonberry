@@ -19,7 +19,7 @@ test('renamed app reports retain study-language context',async()=>{
  const diagnostics=await collectBugDiagnostics({app:APP_NAME,studyLanguage:'ja',webVersion:'0.1.0'},{});
  assert.match(diagnostics,/App: Lingonberry/);assert.match(diagnostics,/Study language: ja/);
  const url=new URL(prepareBugReport({app:APP_NAME,diagnostics}).url);
- assert.equal(url.searchParams.get('entry.1656822590'),diagnostics);
+ assert.ok(url.searchParams.get('entry.758401732').endsWith(diagnostics));
 });
 
 test('native icon catalogue points to a square opaque 1024px PNG',async()=>{

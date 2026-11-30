@@ -61,6 +61,15 @@ html,body{background:var(--bg);color:var(--text)}
 }
 .btn-primary:disabled,.primary:disabled,.submit-pill:disabled{opacity:.55}
 .secondary,.btn-secondary,.set-chip,.set-action-button{background:var(--line);color:var(--blue)}
+
+.report-review{box-sizing:border-box;width:min(440px,calc(100vw - 32px));max-height:calc(100dvh - 32px);margin:auto;padding:20px;border:1px solid var(--card-border);border-radius:16px;background:var(--card);color:var(--text);overflow:auto}
+.report-review::backdrop{background:#0007}
+.report-review h2{margin:0 0 10px;font-size:19px}
+.report-review p{margin:0 0 12px;color:var(--secondary);line-height:1.45}
+.report-diagnostics{max-height:min(34dvh,240px);margin:0 0 14px;padding:10px;border:1px solid var(--card-border);border-radius:8px;color:var(--text);font:inherit;font-size:13px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto}
+.report-review-actions{display:grid;gap:8px}
+.report-review-actions button{min-height:44px;white-space:normal}
+.report-review :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .toggle-switch,.toggle-switch.toggle-compact{background:var(--switch-off)}
 .toggle-switch.on,.toggle-switch.toggle-compact.on{background:var(--green)}
 .menu-icon,.quiz-icon{color:var(--secondary);width:24px;height:24px;min-width:24px;font-size:0;opacity:1}
