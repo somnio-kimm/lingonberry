@@ -228,9 +228,9 @@ Study uses two equal columns on phone and tablet, with 12px gaps and at least112
 
 Optional practice clues use the shared Hint disclosure. Word Input offers one collapsed Hint panel with a masked example when a valid clue is available. The example clue masks a validated unique target in the question sense’s own sentence and omits its translation; unsafe or unavailable targets do not get an invented clue. Opening hints must preserve typed input. After checking Word Input or Meaning Quiz, tapping the tested word opens its existing Word List detail sheet. The quiz adds Next below the dictionary content. Close returns to the graded question. Preserve Chinese/Japanese reading layout and suppress duplicate English-to-English translations. Selection still checks immediately; typing retains Submit, Skip and Next. `verify-vocabulary-learning-browser.mjs` covers all four adapters in both display languages, phone/tablet and themes.
 
-## Dictation pronunciation clues
+## Dictation hints
 
-Word Dictation may reveal a supplied IPA, kana or pinyin through Pronunciation Hint / 발음 힌트. Never derive a transcription from spelling or display the written answer as a fake reading. Sentence mode has no word-pronunciation clue. Opening the clue preserves typed input and records hint use, while submission still requires successful audio completion. A new question closes the clue. Missing source readings omit the control. `verify-listening-reading-browser.mjs` checks all four language layouts and the audio gate.
+The shared Hint disclosure shows meaning or translated context during Dictation. Opening it preserves typed input and records hint use. Submission requires successful audio completion. A new question closes the clue. `verify-listening-reading-browser.mjs` checks meaning-only hints and the audio gate in all four study languages.
 
 ## Sentence Scramble answer tools
 
@@ -250,4 +250,4 @@ New vocabulary snapshots retain one learningExample for checked feedback, not th
 
 Root cards explicitly label their recorded Origin / 어원 and keep the simple source language (Latin, Greek, etc.) plus the existing meaning and visible related words. Unrecorded origins say so; do not infer a history from spelling or reintroduce a root quiz.
 
-Dictation uses the same Hint disclosure as Word Input. Meaning comes first, followed by pronunciation when a supplied reading is available. UI package tests use AVAILABLE_STUDY_LANGUAGES; unreleased languages remain hidden rather than being silently re-enabled for a test.
+UI package tests use AVAILABLE_STUDY_LANGUAGES; unreleased languages remain hidden rather than being silently re-enabled for a test.

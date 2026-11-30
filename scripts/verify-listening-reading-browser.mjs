@@ -13,7 +13,32 @@ try{
    });DeviceSpeech.stop=()=>{};window.readingAttempts=[];window.readingPlayStarts=0;
    window.readingCleanup=renderListeningView(document.querySelector('main'),{labels:listeningLabels(locale),locale:()=>locale,questions:mode=>[{id:'test-'+mode,mode,kind:mode==='listenword'?'word':'sentence',language,word,locale,spokenText:answer,answer}],translation:()=>'',hint:()=>locale==='ko'?'차':'car',answerCorrect:(_q,input)=>input===answer,record:(_q,input,correct,attempt)=>window.readingAttempts.push({...attempt,input,correct})});
   },{language,locale,width,theme});
-  assert.equal(await page.locator('.listening-reading').isVisible(),false);await page.locator('#listening-answer').fill(await page.evaluate(()=>window.readingAnswer));assert.equal(await page.locator('#listening-submit').isDisabled(),true);await page.locator('#listening-reading-hint').click();assert.ok(await page.locator('.listening-reading').isVisible());assert.equal(await page.locator('#listening-submit').isDisabled(),true);await page.locator('#listening-play').click();assert.equal(await page.locator('#listening-submit').isDisabled(),true);await page.evaluate(()=>window.finishReadingSpeech());await page.waitForFunction(()=>!document.querySelector('#listening-submit').disabled);await page.locator('#listening-submit').click();assert.equal(await page.evaluate(()=>window.readingAttempts[0].hintUsed),true);await page.locator('#listening-next').click();assert.equal(await page.locator('.listening-reading').isVisible(),false);await page.locator('[data-listening-mode=listensentence]').click();assert.equal(await page.locator('#listening-reading-hint').count(),0);assert.ok(await page.locator('body').evaluate(node=>node.scrollWidth<=innerWidth));
+  const hint=page.locator('#listening-hint'),field=page.locator('#listening-answer'),submit=page.locator('#listening-submit');
+  const answer=await page.evaluate(()=>window.readingAnswer);
+  const assertMeaningOnly=async()=>{
+   assert.equal(await page.locator('.listening-question .study-hint').count(),1);
+   assert.equal(await page.locator('#listening-reading-hint,.listening-reading').count(),0);
+   assert.equal(await hint.innerText(),locale==='ko'?'힌트':'Hint');
+   await hint.click();
+   assert.equal(await page.locator('.listening-hint-text').innerText(),locale==='ko'?'차':'car');
+   assert.equal(await page.locator('.listening-question rt').count(),0);
+   assert.equal(await submit.isDisabled(),true);
+  };
+  await field.fill(answer);
+  await assertMeaningOnly();
+  assert.equal(await field.inputValue(),answer);
+  await page.locator('#listening-play').click();
+  assert.equal(await submit.isDisabled(),true);
+  await page.evaluate(()=>window.finishReadingSpeech());
+  await page.waitForFunction(()=>!document.querySelector('#listening-submit').disabled);
+  await submit.click();
+  assert.equal(await page.evaluate(()=>window.readingAttempts[0].hintUsed),true);
+  await page.locator('#listening-next').click();
+  assert.equal(await hint.evaluate(node=>node.parentElement.open),false);
+  await page.locator('button[data-listening-mode=listensentence]').click();
+  await assertMeaningOnly();
+  assert.ok(await page.locator('body').evaluate(node=>node.scrollWidth<=innerWidth));
+  await page.locator('#listening-skip').click();
   const play=page.locator('#listening-play'),count=page.locator('[data-listening-play-count]');
   assert.equal(await count.innerText(),'0 / 3');
   assert.ok(await page.locator('.listening-question .vocab-answer-cell.active').evaluate(node=>node.getBoundingClientRect().height<=64));
@@ -41,5 +66,5 @@ try{
   await page.locator('#listening-next').click();
   assert.equal(await count.innerText(),'0 / 3');checks++;
  }
- assert.deepEqual(errors,[]);console.log(`Passed ${checks} Dictation checks: supplied readings, compact input, audio gate, three completed plays, Give Up grading, submission after the limit and reset.`);
+ assert.deepEqual(errors,[]);console.log(`Passed ${checks} Dictation checks: meaning-only hints, compact input, audio gate, three completed plays, Give Up grading, submission after the limit and reset.`);
 }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
