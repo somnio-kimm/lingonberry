@@ -52,6 +52,7 @@ try{
     const {top,bottom,left,right}=node.getBoundingClientRect();
     return top>=0&&left>=0&&bottom<=innerHeight&&right<=innerWidth;
    }),true);
+   assert.equal(await dialog.locator('button').evaluateAll(buttons=>buttons.every(button=>button.getBoundingClientRect().height>=44)),true);
    return dialog.locator('.report-diagnostics').textContent();
   }
 
