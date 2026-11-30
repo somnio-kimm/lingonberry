@@ -49,7 +49,7 @@ export function renderListeningView(el, config, session = {}) {
   }
   function draw() {
     if (!alive) return;
-    cancelAudio(); typing?.destroy();typing=undefined;
+    typing?.destroy();typing=undefined;
     const translation=question&&feedback?config.translation(question)||'':'',warning=config.warning?.()||'';
     const hintText=question&&!feedback?config.hint(question):'';
     const meaningHint=question&&(question.kind==='word'||question.word.studyLanguage==='en'&&question.locale==='en');

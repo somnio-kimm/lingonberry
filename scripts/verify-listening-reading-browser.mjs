@@ -10,11 +10,13 @@ try{
    const [answer,pronunciation]={de:['Auto','/ˈaʊ̯to/'],zh:['车','chē'],en:['car','/kɑː/'],ja:['車','くるま']}[language];window.readingAnswer=answer;const word={id:'test',pronunciation,studyExplanationLanguage:locale};DeviceSpeech.speak=()=>new Promise(resolve=>{
     window.readingPlayStarts++;
     window.finishReadingSpeech=(success=true)=>resolve(success);
-   });DeviceSpeech.stop=()=>{};window.readingAttempts=[];window.readingPlayStarts=0;
+   });DeviceSpeech.stop=()=>{window.readingStops++;};window.readingAttempts=[];window.readingPlayStarts=0;window.readingStops=0;
    window.readingCleanup=renderListeningView(document.querySelector('main'),{labels:listeningLabels(locale),locale:()=>locale,questions:mode=>[{id:'test-'+mode,mode,kind:mode==='listenword'?'word':'sentence',language,word,locale,spokenText:answer,answer}],translation:()=>'',hint:()=>locale==='ko'?'차':'car',answerCorrect:(_q,input)=>input===answer,record:(_q,input,correct,attempt)=>window.readingAttempts.push({...attempt,input,correct})});
   },{language,locale,width,theme});
   const hint=page.locator('#listening-hint'),field=page.locator('#listening-answer'),submit=page.locator('#listening-submit');
   const answer=await page.evaluate(()=>window.readingAnswer);
+  const stops=()=>page.evaluate(()=>window.readingStops);
+  assert.equal(await stops(),1,'The first question cancels audio once');
   const assertMeaningOnly=async()=>{
    assert.equal(await page.locator('.listening-question .study-hint').count(),1);
    assert.equal(await page.locator('#listening-reading-hint,.listening-reading').count(),0);
@@ -32,10 +34,18 @@ try{
   await page.evaluate(()=>window.finishReadingSpeech());
   await page.waitForFunction(()=>!document.querySelector('#listening-submit').disabled);
   await submit.click();
+  assert.equal(await stops(),2,'Checking an answer cancels audio once');
   assert.equal(await page.evaluate(()=>window.readingAttempts[0].hintUsed),true);
   await page.locator('#listening-next').click();
+  assert.equal(await stops(),3,'Next cancels audio once');
   assert.equal(await hint.evaluate(node=>node.parentElement.open),false);
+  await page.locator('#listening-play').click();
   await page.locator('button[data-listening-mode=listensentence]').click();
+  assert.equal(await stops(),4,'Changing modes cancels pending playback once');
+  await field.fill(answer);
+  await page.evaluate(async()=>{window.finishReadingSpeech();await Promise.resolve();});
+  assert.equal(await page.locator('[data-listening-play-count]').innerText(),'0 / 3');
+  assert.equal(await submit.isDisabled(),true,'The previous playback cannot unlock the new question');
   await assertMeaningOnly();
   assert.ok(await page.locator('body').evaluate(node=>node.scrollWidth<=innerWidth));
   await page.locator('#listening-skip').click();
