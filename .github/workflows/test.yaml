@@ -22,6 +22,7 @@ jobs:
       - run: npm test
       - run: npx playwright install --with-deps chromium
       - run: npm run verify:browser
+      - run: node scripts/verify-bug-report-browser.mjs
       - run: node scripts/verify-language-availability-browser.mjs
       - run: node scripts/verify-progress-storage-browser.mjs
       - run: node scripts/verify-package-metadata-browser.mjs

@@ -15,7 +15,18 @@ export function renderSettings(host,{values,labels:t,onChange,onPackages,onLicen
   <label for="explanation"><span>${t.explanation}</span><select id="explanation" ${!selection.explanations.length?'disabled':''}><option value="">${t.explanation}</option>${selection.explanations.map(item=>`<option value="${escape(item.id)}" ${selection.explanation===item.id?'selected':''}>${escape(item.name)}</option>`).join('')}</select></label></div>${selection.message?`<p class="set-hint" role="status">${escape(selection.message)}</p>`:''}<div class="set-package-action"><button type="button" class="set-action-button" id="manage-packages">${t.downloadedPackages}</button></div></div>
  <div class="set-card set-preferences-card">${toggle('set-haptic','hapticEnabled',t.haptic)}<div class="set-hr"></div>${toggle('set-answer-sounds','soundEnabled',t.answerSounds)}<div class="set-hr"></div>${toggle('set-hide-resolved','autoRemoveResolvedWrongs',t.autoRemove)}</div>
  <div class="set-card set-action-card"><button type="button" class="set-action-button set-bug-send" id="set-bug-send">${t.sendReport}</button><button type="button" class="set-danger set-action-button" id="set-reset" ${canReset?'':'disabled'}>${t.eraseStudy}</button></div>
- <div class="set-card set-footer-card"><div class="set-footer-actions"><a class="set-support set-action-button" href="${SUPPORT_URL}" target="_blank" rel="noopener noreferrer">${t.support}</a><a class="set-action-button set-github" href="${REPOSITORY_URL}" target="_blank" rel="noopener noreferrer">GitHub</a></div><div class="set-meta"><span class="set-meta-ver">v${APP_VERSION}</span><button type="button" class="set-textbtn" id="set-license">${t.licence}</button></div></div></div>`;
+ <div class="set-card set-footer-card"><div class="set-footer-actions"><a class="set-support set-action-button" href="${SUPPORT_URL}" target="_blank" rel="noopener noreferrer">${t.support}</a><a class="set-action-button set-github" href="${REPOSITORY_URL}" target="_blank" rel="noopener noreferrer">GitHub</a></div><div class="set-meta"><span class="set-meta-ver">v${APP_VERSION}</span><button type="button" class="set-textbtn" id="set-license">${t.licence}</button></div></div></div>
+ <dialog class="report-review" aria-labelledby="report-review-title" aria-describedby="report-review-disclosure">
+  <h2 id="report-review-title">${escape(t.reportReview)}</h2>
+  <p id="report-review-disclosure">${escape(t.reportDisclosure)}</p>
+  <pre class="report-diagnostics" tabindex="0" aria-label="${escape(t.reportReview)}"></pre>
+  <p class="report-diagnostics-unavailable" hidden>${escape(t.reportDetailsUnavailable)}</p>
+  <div class="report-review-actions">
+   <button type="button" class="set-action-button" id="report-blank" autofocus>${escape(t.reportBlank)}</button>
+   <button type="button" class="set-action-button" id="report-include">${escape(t.reportInclude)}</button>
+   <button type="button" class="set-textbtn" id="report-cancel">${escape(t.cancel)}</button>
+  </div>
+ </dialog>`;
  host.querySelectorAll('[data-theme-choice]').forEach(button=>button.onclick=()=>{haptic();onChange('theme',button.dataset.themeChoice);});
  for(const [id,key] of [['set-haptic','hapticEnabled'],['set-answer-sounds','soundEnabled'],['set-hide-resolved','autoRemoveResolvedWrongs']])host.querySelector('#'+id).onclick=()=>{const enabled=!values[key];onChange(key,enabled);if(key!=='hapticEnabled'||enabled)haptic();};
  host.querySelector('#target').onchange=event=>onSelect('target',event.target.value);host.querySelector('#explanation').onchange=event=>onSelect('explanation',event.target.value);
@@ -24,11 +35,37 @@ export function renderSettings(host,{values,labels:t,onChange,onPackages,onLicen
   if(!confirm(t.resetConfirm))return;haptic();
   try{const warning=await onReset();showToast(warning?t.resetPartial:t.resetDone);}catch{showToast(t.resetFailed);}
  };
- host.querySelector('#set-bug-send').onclick=async event=>{
+ const reportButton=host.querySelector('#set-bug-send'),review=host.querySelector('.report-review');
+ const preview=review.querySelector('.report-diagnostics'),include=review.querySelector('#report-include');
+ reportButton.onclick=async()=>{
   haptic();if(!navigator.onLine){showToast(t.reportOffline);return;}
-  const button=event.currentTarget;button.disabled=true;
-  try{const context={...reportContext(),webVersion:APP_VERSION,uiLanguage:values.uiLanguage,theme:values.theme};const diagnostics=await collectBugDiagnostics(context);if(active)location.href=prepareBugReport({app:context.app,diagnostics}).url;}
-  catch{showToast(t.reportFailed);}finally{if(active)button.disabled=false;}
+  reportButton.disabled=true;
+  let diagnostics='';
+  try{
+   const context={...reportContext(),webVersion:APP_VERSION,uiLanguage:values.uiLanguage,theme:values.theme};
+   diagnostics=await collectBugDiagnostics(context);
+  }catch{}
+  if(!active)return;
+  reportButton.disabled=false;
+  preview.textContent=diagnostics;
+  preview.hidden=!diagnostics;
+  review.querySelector('.report-diagnostics-unavailable').hidden=!!diagnostics;
+  include.disabled=!diagnostics;
+  review.showModal();
  };
- host.dataset.viewState='ready';return()=>{active=false;clearTimeout(timer);toast?.remove();};
+ function openReport(diagnostics=''){
+  review.close();
+  if(!navigator.onLine){showToast(t.reportOffline);return;}
+  try{location.assign(prepareBugReport({app:reportContext().app,diagnostics}).url);}
+  catch{showToast(t.reportFailed);}
+ }
+ review.querySelector('#report-blank').onclick=()=>openReport();
+ include.onclick=()=>openReport(preview.textContent);
+ review.querySelector('#report-cancel').onclick=()=>review.close();
+ review.onclose=()=>{
+  if(review.open)return;
+  preview.textContent='';
+  if(active)reportButton.focus({preventScroll:true});
+ };
+ host.dataset.viewState='ready';return()=>{active=false;if(review.open)review.close();clearTimeout(timer);toast?.remove();};
 }

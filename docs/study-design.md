@@ -216,6 +216,8 @@ The model owns session identity/selection; adapters own existing progress writes
 
 Use opaque beige/charcoal surfaces, thin borders, restrained blue accents and neutral typographic headings. Avoid decorative gradients, repeated floating shadows and coloured emoji tiles. Study presents a consistent two-column tile grid with original monochrome SVG icons; the three existing tabs remain. Settings order is Appearance, Language Packages, practice toggles, report/data actions and support/licence.
 
+Send Bug Report opens a local review dialog. The learner can inspect the diagnostics, cancel, open a blank English form or include the diagnostics in the form’s What happened? field. The dialog explains when the data travels to Google. The blank option receives keyboard focus first.
+
 Both Flashcard faces keep the headword in the same position, with examples below it. Flashcards have a fixed, flat reading surface, visible set progress, 44px+ direct Learning/Mastered actions and individual example speakers. Do not add instructional prose or turn self-classification into a graded quiz. Preserve semantic green/red answer feedback, level/POS/type tag meanings and German article colours. Native selects and visible keyboard focus are required. Japanese examples retain their separate ruby clearance.
 
 The interaction references are [Quizlet's Flashcard sorting](https://help.quizlet.com/hc/en-ca/articles/360030988091-Studying-with-Flashcards) and [Anki's limited study sessions](https://docs.ankiweb.net/filtered-decks.html). Icons, tones and implementation are original; this is not a copy of their branding or assets. Run `verify-quiet-design-browser.mjs` and the existing screen/reading parity suites for both themes, EN/KO and phone/tablet layouts.
