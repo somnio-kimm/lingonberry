@@ -1,4 +1,4 @@
-import {renderQuizMeaning,renderStudyMeaning} from '../shared/meaning-display.js';
+import {renderStudyMeaning} from '../shared/meaning-display.js';
 import {morphemeOriginText} from '../shared/morpheme-text.js';
 import {newestMistakesFirst} from '../shared/review-order.js';
 import {hasLeakedVocabularyPrompt} from '../shared/vocabulary.js';
@@ -267,7 +267,7 @@ export function createPresentation({language,navigate,refresh,onPreferences,prog
    labels:{title:t(retest?'Retest':screenTitle(route)),listen:t('Speak Word'),answer:t('Word Input'),correct:t('Correct'),incorrect:t('Wrong'),submit:t('Submit'),skip:t('Skip'),next:t('Next'),empty:t('No Questions Match'),audioError:t('Speech Unavailable')},
    words:()=>pool(route),createPool:(list,contentLocale)=>{const prepared=engine.createVocabularyPool(mode,list,contentLocale,'vocabulary',{meaningWords:words});return {choose:previous=>reviewContent.prepare(prepared.choose(previous))};},
    filters:()=>controls(route),bindFilters:(el,next)=>bindControls(el,route,next),answerCorrect:engine.vocabularyAnswerCorrect,
-   renderPrompt:q=>mode==='vocabmeaning'?e(displayStudyWord(q.word)):renderQuizMeaning(q.prompt,q.word),renderAnswer:q=>language==='ja'?renderJapaneseRuby(q.answer,q.word.pronunciation):e(q.answer),
+   renderPrompt:q=>e(mode==='vocabmeaning'?displayStudyWord(q.word):q.prompt),renderAnswer:q=>language==='ja'?renderJapaneseRuby(q.answer,q.word.pronunciation):e(q.answer),
    learning:q=>({fallbackWord:byId.get(q.word.id)}),
    openDetails:(q,options)=>details(byId.get(q.word.id)||q.word,options),
    spokenWord:q=>studySpokenWord(q.word,profile),speak:(text,onError)=>DeviceSpeech.speak(text,{language:profile.speech,onError}),stopAudio:()=>DeviceSpeech.stop(),
