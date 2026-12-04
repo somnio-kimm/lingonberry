@@ -57,7 +57,9 @@ export function renderDictionaryMeanings(word,language,meaning){
  return readDictionaryMeaningRows(word,language,meaning).map((row,index)=>renderNumberedStudyText(index+1,renderSenseText(row))).join('');
 }
 
-function renderSenseText({meaning,readings}){
+function renderSenseText(row){
+ if(typeof row==='string')return e(row);
+ const {meaning,readings}=row;
  const label=readings.length?`<span class="study-sense-reading" lang="zh-Latn-pinyin">${e(readings.join(' / '))}</span> `:'';
  return label+e(meaning);
 }
