@@ -47,7 +47,7 @@ All presentations honour validated `retiredEntries` and `reviewInvalidations` pa
 
 Run `node scripts/verify-chinese-reading-review-browser.mjs` to check reviewed punctuation-free and joined-erhua examples in phone/tablet layouts and both themes. It uses isolated browser storage and does not install draft packages into the user's app.
 
-Run `node scripts/verify-chinese-cloze-focus-browser.mjs` for repeated-target checks across EN/KO, phone/tablet, light/dark and reading off/on, including saved-question retests. The public check uses an independently written fixture, not private draft corpus content.
+Fresh Cloze excludes examples with an answer visible outside the blank. Repeated historical prompts remain readable in Review and are excluded from retests. German dictionary-only examples stay out of Cloze, Sentence Scramble and Dictation. Chinese same-level homographs retain one spelling card with readings beside their corresponding meanings. Bare-word audio is unavailable for different readings of the same spelling. Run `node scripts/verify-chinese-cloze-focus-browser.mjs` across EN/KO, phone/tablet, light/dark and reading off/on. The public check uses an independently written fixture, not private draft corpus content.
 
 Run `node scripts/verify-german-optional-articles-browser.mjs` for actual optional-article typing, saved retests and case input across EN/KO, phone/tablet and both themes.
 
@@ -70,3 +70,5 @@ German Cloze excludes candidates linked by curated lexical `aliases`, using the 
 Meaning Quiz excludes wrong choices whose concise glosses overlap after balanced parenthetical usage labels are removed for comparison. Displayed labels, sense IDs and exact Word Input synonym signatures stay unchanged. This is a conservative choice filter, not an assertion that qualified senses are interchangeable. Run `node scripts/verify-meaning-qualifiers-browser.mjs` for English/Korean, phone/tablet and light/dark checks, including saved Review and retests.
 
 An explicit retired entry with `sameConcept: true` carries its manual word status to its declared replacement once. German and the additional-language store share this migration; original IDs, raw answers and quiz correctness remain separate. A materially different replacement starts fresh, and later learner status changes are never overwritten by repeating the migration. Package schema validation must approve the replacement before installation.
+
+A reviewed explanation may supply `wordInputPrompt` when dictionary notes reveal an accepted spelling. The app retains meaning boundaries and withholds scored recall when its cue exposes an answer. `wordListeningEligible: false` on a core entry withholds bare-word Dictation where the selected reading cannot be conveyed reliably. Sentence playback remains available. Explicitly focused German forms require compatible distractors.

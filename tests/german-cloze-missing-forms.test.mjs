@@ -27,3 +27,10 @@ test('legacy explicit-focus questions retain their lemma options',()=>{
  const words=[word,...['Baum','Auto','Buch'].map(lemma=>({id:lemma,lemma,pos:'noun'}))];
  assert.deepEqual(clozeOptions(question,words,keepOrder).map(option=>option.text),['Haus','Baum','Auto','Buch']);
 });
+
+test('unsupported inflected focus does not receive bare-lemma distractors',()=>{
+ const word={id:'target',lemma:'umgehen',pos:'verb'};
+ const question={word,answer:'umzugehen',start:4,form:{kind:'focus',path:[],text:'umzugehen'}};
+ const other={id:'other',lemma:'spielen',pos:'verb'};
+ assert.deepEqual(clozeOptions(question,[word,other]).map(option=>option.text),['umzugehen']);
+});

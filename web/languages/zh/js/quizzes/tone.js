@@ -1,3 +1,4 @@
+import {canPlayBareChineseWord} from '../services/listening-tests.js';
 import {renderStudyMeaning} from '../../../../js/shared/meaning-display.js';
 import { showQuizBurst } from '../components.js';
 import { snapshotQuestion } from '../services/wrong-review.js';
@@ -204,7 +205,7 @@ export function renderToneQuiz(el,session={}) {
       <div class="quiz-after-filter">
       <div class="card tone-quiz-card">
         <div class="vocab-question-top vocab-question-top--audio">
-          <button type="button" class="word-listen tone-quiz-speak" aria-label="${t('listenWord')}">🔊</button>
+          <button type="button" class="word-listen tone-quiz-speak" aria-label="${t('listenWord')}" ${canPlayBareChineseWord(word,Store.words)?'':'disabled'}>🔊</button>
         </div>
         <div class="tone-word-full" style="${Pinyin.syllableRowStyle(word.syllables)}" role="group" aria-label="word">
           ${word.syllables.map((syl, i) => `

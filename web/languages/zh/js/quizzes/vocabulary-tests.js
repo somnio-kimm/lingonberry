@@ -1,3 +1,4 @@
+import {renderQuizMeaning} from '../../../../js/shared/meaning-display.js';
 import {renderVocabularyView} from '../../../../js/shared/vocabulary-view.js';
 import {escapeHtml as e} from '../../../../js/shared/ui.js';
 import {showQuizBurst,showStatusSheet,posGroupIdsForWord,wordlistCombinedFilterMarkup,filterByStudyStatus,filterByPosTag} from '../components.js';
@@ -16,7 +17,7 @@ export function renderVocabularyTest(el,mode,session={}){
   words:({status,pos})=>filterByStudyStatus(filterByPosTag(pool,pos),status),
   createPool:(words,locale)=>createVocabularyPool(mode,words,locale,'vocabulary',{meaningWords:Store.words}),
   filters:({status,pos})=>wordlistCombinedFilterMarkup(filterByPosTag(pool,pos),status,filterByStudyStatus(pool,status),pos),
-  answerCorrect:vocabularyAnswerCorrect,renderPrompt:q=>e(mode==='vocabinput'||q.collocationId?q.prompt:q.word.hanzi),renderAnswer:q=>q.collocationId?e(q.answer):Pinyin.htmlMarkedColumns(q.word.syllables),
+  answerCorrect:vocabularyAnswerCorrect,renderPrompt:q=>q.collocationId?e(q.prompt):mode==='vocabinput'?renderQuizMeaning(q.prompt,q.word):e(q.word.hanzi),renderAnswer:q=>q.collocationId?e(q.answer):Pinyin.htmlMarkedColumns(q.word.syllables),
   learning:q=>({fallbackWord:Store.words.find(word=>word.id===q.word.id)}),
   openDetails:(q,options)=>showStatusSheet(q.word.id,undefined,q.word,options),
   spokenWord:q=>q.collocationId?q.phrase:q.word.hanzi,speak:(text,onError)=>TTS.speak(text,()=>{},onError),stopAudio:()=>TTS.stop(),

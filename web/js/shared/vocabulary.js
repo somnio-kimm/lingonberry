@@ -7,7 +7,27 @@ export {vocabularyWord,normalize};
 // Vocabulary-only questions: no external definitions or sentence text is added.
 export const VOCABULARY_MODES = Object.freeze(['vocabinput','vocabmeaning']);
 export const vocabularyGlossKey = value => normalize(value).toLocaleLowerCase().replace(/^to\s+/u, '').replace(/[.!。]+$/u, '');
-const glossKeys = text => [...new Set(text.split(/[;；]/u).map(vocabularyGlossKey).filter(Boolean))];
+const glossText=value=>String(value??'').split(/[\r\n]+/u).map(normalize).filter(Boolean).join('\n');
+const glossKeys = text => [...new Set(text.split(/[;；\n]/u).map(vocabularyGlossKey).filter(Boolean))];
+const wordCharacter=/[\p{L}\p{M}\p{N}]/u;
+const cjk=/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
+
+/** Cues may contain usage notes, but a scored recall cue cannot contain an answer. */
+export function hasLeakedVocabularyPrompt(question){
+ if(question?.mode!=='vocabinput'||question.collocationId)return false;
+ const prompt=normalize(question.prompt).toLowerCase();
+ const answers=[...spellings(question.word),...(question.acceptedAnswers??[])];
+ return answers.some(answer=>{
+  const text=normalize(answer).toLowerCase();
+  if(!text)return false;
+  const unsegmented=cjk.test(text);
+  for(let start=prompt.indexOf(text);start>=0;start=prompt.indexOf(text,start+1)){
+   const end=start+text.length;
+   if(unsegmented||!wordCharacter.test(prompt[start-1]??'')&&!wordCharacter.test(prompt[end]??''))return true;
+  }
+  return false;
+ });
+}
 // Conservative keys for wrong-choice exclusion only; displayed/graded senses stay exact.
 function collectChoiceGlossKeys(text) {
  let unqualified=text,previous;
@@ -22,9 +42,9 @@ export function vocabularyType(word) {
   }).filter(Boolean))].sort().join('/');
 }
 export function vocabularyMeaning(word, locale) {
-  if (typeof word.studyMeaning === 'string') return normalize(word.studyMeaning);
+  if (typeof word.studyMeaning === 'string') return glossText(word.studyMeaning);
   const value = locale === 'ko' ? word.meaning_ko ?? word.meaningKo : word.meaning_en ?? word.meaningEn;
-  return normalize(Array.isArray(value) ? value.join('; ') : value);
+  return glossText(Array.isArray(value) ? value.join('; ') : value);
 }
 /** Shared pool algorithm; input spelling and grading are language policies. */
 export function createVocabularyEngine({inputAnswer=vocabularyWord,inputAnswers=word=>[inputAnswer(word)],gradeInput=(question,input)=>
@@ -49,6 +69,7 @@ export function createVocabularyEngine({inputAnswer=vocabularyWord,inputAnswers=
 // Package inventories are immutable arrays; replacing a package replaces its cache key.
 // Filters apply to `words`. `meaningWords` only prevents other known meanings becoming wrong choices.
 function createVocabularyPool(mode, words, locale = 'en', category='vocabulary', {meaningWords=words}={}) {
+  if(words.some(word=>word.referenceOnly))words=words.filter(word=>!word.referenceOnly);
   if(category==='collocations'){const questions=collocationQuestions(mode,words,words.find(word=>word.studyExplanationLanguage)?.studyExplanationLanguage||locale);return {all:()=>questions,choose(excludeId,random=Math.random){const pool=questions.length>1?questions.filter(q=>q.id!==excludeId):questions;const q=pool[Math.floor(random()*pool.length)];return q?.options?{...q,options:shuffle(q.options,random)}:q;}};}
   locale = words.find(word => word.studyExplanationLanguage)?.studyExplanationLanguage || locale;
   if (!VOCABULARY_MODES.includes(mode) || !/^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/.test(locale)) return {all:()=>[],choose:()=>undefined};
@@ -67,14 +88,14 @@ function createVocabularyPool(mode, words, locale = 'en', category='vocabulary',
   function build(row,random) {
     const word = row.word, lemma = vocabularyWord(word);
     const question = { id: word.id + ':' + locale, mode, word, locale, type: row.type,
-      prompt: mode === 'vocabinput' ? row.text : lemma,
+      prompt: mode === 'vocabinput' ? glossText(word.wordInputPrompt)||row.text : lemma,
       answer: mode === 'vocabinput' ? inputAnswer(word) : row.text,
       example: { de: lemma, en: vocabularyMeaning(word, 'en'), ko: vocabularyMeaning(word, 'ko') } };
     if (mode === 'vocabinput') {
       question.acceptedAnswers = [...new Set(synonyms.get(row.type + '\u0000' + row.signature).flatMap(({ word: w }) => {
         return inputAnswers(w);
       }))];
-      return question;
+      return hasLeakedVocabularyPrompt(question)?null:question;
     }
     const options = [{ id: word.id, text: row.text, type: row.type, meanings:{en:vocabularyMeaning(word,'en'),ko:vocabularyMeaning(word,'ko')} }];
     const blocked = new Set(row.choiceKeys), questionSpellings=new Set(row.spellingKeys);

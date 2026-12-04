@@ -1,3 +1,4 @@
+import {renderQuizMeaning} from '../../../../js/shared/meaning-display.js';
 import {renderVocabularyView} from '../../../../js/shared/vocabulary-view.js';
 import {speakGerman,stopMedia} from '../core/media.js';
 import {escapeHtml as e,showQuizBurst} from '../../../../js/shared/ui.js';
@@ -14,7 +15,7 @@ export function renderVocabularyTest(el,ctx,mode,session={}){
   words:({status,pos})=>filterStudyStatus(studyWords(pool,level,{pos}),ctx.store,status),
   createPool:(words,locale)=>createVocabularyPool(mode,words,locale,'vocabulary',{meaningWords:ctx.words}),
   filters:({status,pos,open})=>studyFilterMarkup(pool,ctx.store,status,pos,open),
-  answerCorrect:vocabularyAnswerCorrect,renderPrompt:q=>mode==='vocabinput'||q.collocationId?e(q.prompt):wordHeading(q.word),renderAnswer:q=>e(vocabularyExpectedAnswer(q)),
+  answerCorrect:vocabularyAnswerCorrect,renderPrompt:q=>q.collocationId?e(q.prompt):mode==='vocabinput'?renderQuizMeaning(q.prompt,q.word):wordHeading(q.word),renderAnswer:q=>e(vocabularyExpectedAnswer(q)),
   learning:q=>({fallbackWord:ctx.words.find(word=>word.id===q.word.id)}),
   openDetails:(q,options)=>details.open(ctx.words.find(word=>word.id===q.word.id)||q.word,undefined,options),
   spokenWord:q=>q.collocationId?q.phrase:q.word.pos==='noun'&&q.word.article?q.word.article+' '+q.word.lemma:q.word.lemma,

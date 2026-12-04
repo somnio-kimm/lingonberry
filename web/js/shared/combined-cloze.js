@@ -1,6 +1,7 @@
 import {chooseClozeOptions} from './cloze-choices.js';
 import {createExerciseQuestions} from './language-exercises.js';
 import {clozeSentence,clozeSentenceTranslation,hasClozeTranslationTarget,preferAlignedCloze} from './cloze-translation.js';
+import {hasVisibleGapAnswer} from './lexicon-sentences.js';
 import {createQuestionRotation,sentenceQuestionKey} from './question-rotation.js';
 const prepared=new WeakMap();
 const sameWords=(left,right)=>left.length===right.length&&left.every((word,index)=>word===right[index]);
@@ -9,8 +10,15 @@ export function chooseCombinedCloze({engine,words,exercises,locale,answerMode='c
  let modes=prepared.get(engine);if(!modes){modes=new Map();prepared.set(engine,modes);}
  let cached=modes.get(answerMode);
  if(!cached||cached.locale!==locale||cached.exercises!==exercises||!sameWords(cached.words,words)){
-  const route=answerMode==='input'?'vocabinput':'vocabmeaning',byId=new Map(words.map(word=>[word.id,word]));
-  const expressions=exercises.filter(row=>byId.has(row.entryId)&&['collocations','phrasal','idioms'].includes(row.category)&&row.route===route&&!row.referenceExample&&(row.gapFill||row.prompt.match(/_{2,}/gu)?.length===1)&&(locale==='en'||clozeSentenceTranslation({...row,word:byId.get(row.entryId)}))).map(row=>({id:row.id,row,expression:true,sentence:clozeSentence(row),answer:row.answer}));
+  const route=answerMode==='input'?'vocabinput':'vocabmeaning',byId=new Map(words.filter(word=>!word.referenceOnly).map(word=>[word.id,word]));
+  const expressions=exercises.flatMap(row=>{
+   if(!byId.has(row.entryId)||!['collocations','phrasal','idioms'].includes(row.category)||row.route!==route||row.referenceExample)return [];
+   const parts=row.prompt.split(/_{2,}/u);
+   const gapFill=row.gapFill||(parts.length===2?{parts,answers:[row.answer]}:null);
+   if(!gapFill||hasVisibleGapAnswer(gapFill,'en'))return [];
+   if(locale!=='en'&&!clozeSentenceTranslation({...row,word:byId.get(row.entryId)}))return [];
+   return [{id:row.id,row,expression:true,sentence:clozeSentence(row),answer:row.answer}];
+  });
   const normal=engine.createSentencePool('cloze',words,locale),candidates=[...expressions,...normal.candidates];
   const makeRotation=rows=>createQuestionRotation(rows,{key:row=>sentenceQuestionKey(row.sentence,row.answer)});
   const aligned=locale==='en'?candidates:preferAlignedCloze(candidates,candidate=>{

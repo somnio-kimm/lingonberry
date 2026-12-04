@@ -39,12 +39,17 @@ test('semantic revisions and retired IDs still exclude stored sentence questions
  assert.equal(queue(store,[updated]).items.length,0);assert.equal(JSON.stringify(store.state.quizAnswers),before);
  store.setReviewContent({studyVersion:'2.0.0',retiredEntries:[{id:word.id}]});assert.equal(queue(store,[updated]).items.length,0);assert.equal(JSON.stringify(store.state.quizAnswers),before);
 });
-test('ambiguous legacy blanks require an actual stored position; invalid ones are not retargeted',()=>{
- const repeated={...word,examples:[{de:'Das Buch liegt neben dem Buch.'}]},store=createStore(memory()),q=clozeQuestions([repeated])[0];store.recordQuizAnswer('cloze',q,'wrong',false);
- const record=store.state.quizAnswers.cloze[q.id];record.questionSnapshot=null;record.questionContext.start=null;
+test('legacy repeated Cloze stays recorded but cannot be retested even with a stored position',()=>{
+ const store=createStore(memory()),base=clozeQuestions([word])[0],example={de:'Das Buch liegt neben dem Buch.'};
+ const q={...base,id:'book:old-repeat',example,start:example.de.indexOf('Buch')};
+ store.recordQuizAnswer('cloze',q,'wrong',false);
+ const record=store.state.quizAnswers.cloze[q.id];
  const before=JSON.stringify(record);assert.equal(queue(store,[updated]).items.length,0);assert.equal(JSON.stringify(record),before);
- record.questionContext.start=record.example.de.lastIndexOf('Buch');assert.equal(queue(store,[updated]).items[0].question.start,record.questionContext.start);
- record.questionContext.start=1;assert.equal(queue(store,[updated]).items.length,0);
+ record.questionSnapshot=null;
+ for(const start of [null,example.de.lastIndexOf('Buch'),1]){
+  record.questionContext.start=start;const saved=JSON.stringify(record);
+  assert.equal(queue(store,[updated]).items.length,0);assert.equal(JSON.stringify(record),saved);
+ }
 });
 test('foreign or malformed sentence snapshots fail closed and remain stored',()=>{
  const store=createStore(memory()),q=clozeQuestions([word])[0];store.recordQuizAnswer('cloze',q,'wrong',false);

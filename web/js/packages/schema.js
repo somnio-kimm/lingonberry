@@ -64,11 +64,26 @@ export function validatePackage(value, expected) {
     ids.add(entry.id);
     if (value.kind === 'explanation') {
       text(entry.meaning, 'meaning');
+      if(entry.wordInputPrompt!==undefined)text(entry.wordInputPrompt,'word input prompt');
       if (entry.exampleTranslation !== undefined) text(entry.exampleTranslation, 'example translation');
       if(entry.meanings!==undefined){requireValue(Array.isArray(entry.meanings)&&entry.meanings.length>0,'meaning list');entry.meanings.forEach(item=>text(item,'meaning list item'));}
+      if(entry.exampleTranslationFocus!==undefined){
+        const focus=entry.exampleTranslationFocus;
+        object(focus,'example translation focus');
+        text(focus.text,'example translation focus text');
+        requireValue(Number.isInteger(focus.start)&&focus.start>=0&&entry.exampleTranslation?.slice(focus.start,focus.start+focus.text.length)===focus.text,'example translation focus span');
+      }
+      if(entry.exampleMeaningIndexes!==undefined){
+        const {meanings,exampleMeaningIndexes:indexes}=entry;
+        requireValue(Array.isArray(meanings)&&meanings.every(meaning=>!/[\r\n]/u.test(meaning))&&new Set(meanings).size===meanings.length,'distinct example-linked meanings');
+        requireValue(Array.isArray(indexes)&&indexes.length<=50&&indexes.every(index=>index===null||(Number.isInteger(index)&&index>0&&index<=meanings.length)),'example meaning indexes');
+        requireValue(meanings.every((_,index)=>indexes.includes(index+1)),'every linked meaning needs an example');
+      }
       if(entry.additionalExampleTranslations!==undefined){requireValue(Array.isArray(entry.additionalExampleTranslations)&&entry.additionalExampleTranslations.length<=49,'additional translations');entry.additionalExampleTranslations.forEach(item=>text(item,'additional example translation'));}
     } else {
       text(entry.word, 'word', 200);
+      if(entry.wordListeningEligible!==undefined)requireValue(typeof entry.wordListeningEligible==='boolean','word listening eligibility');
+      if(entry.referenceOnly!==undefined)requireValue(typeof entry.referenceOnly==='boolean','reference-only entry');
       text(entry.partOfSpeech, 'part of speech', 100);
       requireValue(entry.translations === undefined && entry.meaning === undefined, 'translations belong in explanation packs');
       if(entry.exampleStatus!==undefined)text(entry.exampleStatus,'example status',100);
@@ -128,6 +143,7 @@ export function validateExplanation(study, explanation) {
     requireValue(meanings.has(entry.id), `missing translation: ${entry.id}`);
     const translated=meanings.get(entry.id);
     validateCollocationTranslations(entry,translated);
+    if(translated.exampleMeaningIndexes!==undefined)requireValue(translated.exampleMeaningIndexes.length===Number(!!entry.example)+(entry.additionalExamples?.length??0),'incomplete example meaning links');
     if (entry.example) text(translated.exampleTranslation, 'missing example translation');
     requireValue((entry.additionalExamples?.length||0)===(translated.additionalExampleTranslations?.length||0),'incomplete additional example translations');
   }

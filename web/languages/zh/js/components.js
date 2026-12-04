@@ -1,3 +1,4 @@
+import {canPlayBareChineseWord} from './services/listening-tests.js';
 import {groupHeadwords,headwordsForInventory,readHeadwordStatus,readWordSenses} from '../../../js/shared/headwords.js';
 import {chineseUsageParts} from '../../../js/shared/chinese-usage-examples.js';
 import {renderStudyMeaning} from '../../../js/shared/meaning-display.js';
@@ -8,7 +9,7 @@ import {escapeHtml as escape} from '../../../js/shared/ui.js';
 export {showQuizBurst} from '../../../js/shared/ui.js';
 import { SCREENS, HOME_MODES } from './app-definition.js';
 import { Store } from './services/store.js';
-import { Pinyin } from './services/pinyin.js';
+import { Pinyin, chineseHeadwordMarkup } from './services/pinyin.js';
 import { TTS } from './services/tts.js';
 import { Haptic } from './services/haptic.js';
 import { t, wordMeaning, sentenceMeaning } from './services/i18n.js';
@@ -149,7 +150,7 @@ export function showStatusSheet(wordId,onDone,fallbackWord,{nextButton,onClose}=
  return mountDictionarySheet({
   word,language:'zh',locale:Store.uiLang,label:word.hanzi,meaning:wordMeaning(word),nextButton,
   tags:`<span class="detail-badge detail-badge-hsk">${hskBandLabel(word.hskLevel)}</span>${chineseHeadwordTypes(word).map(label=>`<span class="detail-badge detail-badge-pos">${escape(label)}</span>`).join('')}`,
-  heading:`<div class="py-per-char py-per-char--sheet">${Pinyin.htmlMarkedColumns(word.syllables)}</div>`,
+  heading:`<div class="py-per-char py-per-char--sheet">${chineseHeadwordMarkup(word)}</div>`,
   labels:{
    close:t('detailClose'),speakWord:t('listenWord'),speakExample:t('listenSentence'),
    examples:t('examples'),changeStatus:t('changeStudyStatus'),
@@ -157,7 +158,7 @@ export function showStatusSheet(wordId,onDone,fallbackWord,{nextButton,onClose}=
   },
   renderExample:example=>Pinyin.htmlSentence(example),readTranslation:sentenceMeaning,
   status:chineseHeadwordStatus(word),statusAttribute:'data-lv',statusValues:statusLevels,
-  speakWord:()=>TTS.speak(word.hanzi),speakExample:text=>TTS.speak(text),stopSpeech:()=>TTS.stop(),
+  canSpeakWord:canPlayBareChineseWord(word,words),speakWord:()=>TTS.speak(word.hanzi),speakExample:text=>TTS.speak(text),stopSpeech:()=>TTS.stop(),
   saveStatus(status){
    for(const sense of readWordSenses(word))Store.updateWord(sense.id,current=>{
     current.srs.level=Number(statusLevels[status]);
@@ -210,7 +211,9 @@ export function showDetail(id, words) {
   </div>`;
   document.body.appendChild(overlay);
   overlay.querySelector('.close-btn').onclick = () => overlay.remove();
-  overlay.querySelector('.speak-btn').onclick = () => TTS.speak(w.hanzi);
+  const speaker=overlay.querySelector('.speak-btn');
+  speaker.disabled=!canPlayBareChineseWord(w,Store.words);
+  speaker.onclick=()=>TTS.speak(w.hanzi);
   overlay.querySelectorAll('[data-example]').forEach(button=>button.onclick=()=>TTS.speak(w.sentences[Number(button.dataset.example)].hanzi));
   overlay.addEventListener('click', e => { if (e.target === overlay) overlay.remove(); });
 }

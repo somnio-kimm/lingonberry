@@ -6,7 +6,8 @@ export function createListeningEngine({language,spokenWord=vocabularyWord,wordAn
  function listeningQuestions(mode,words,locale='en',allWords=words) {
   if(!LISTENING_MODES.includes(mode))return [];
   return words.flatMap(word=>{
-   const lemma=vocabularyWord(word);if(!lemma)return [];
+   const lemma=vocabularyWord(word);if(word.referenceOnly||!lemma)return [];
+   if(mode==='listenword'&&word.wordListeningEligible===false)return [];
    if(mode==='listenword')return [{mode,id:word.id+':word:'+locale,word,locale,language,kind:'word',
     prompt:'Listen and type the word.',spokenText:spokenWord(word),answer:lemma,acceptedAnswers:wordAnswers(allWords,word),
     example:{de:spokenWord(word),en:vocabularyMeaning(word,'en'),ko:vocabularyMeaning(word,'ko')}}];

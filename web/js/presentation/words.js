@@ -55,6 +55,7 @@ export function germanWords(study) {
   pronunciation:entry.pronunciation,article:entry.article,aliases:entry.aliases||[],listeningAliases:entry.listeningAliases,gender:resolveGermanGender(entry),
   meaning_en:study.explanationLanguage==='en'?(entry.meanings||[entry.meaning]):[],meaning_ko:study.explanationLanguage==='ko'?(entry.meanings||[entry.meaning]):[],
   studyLanguage:study.targetLanguage,studyVersion:study.studyVersion,studyMeaning:entry.meaning,
+  studyMeanings:entry.meanings,exampleMeaningIndexes:entry.exampleMeaningIndexes,wordInputPrompt:entry.wordInputPrompt,wordListeningEligible:entry.wordListeningEligible,
   studyExplanationLanguage:study.explanationLanguage,studyExplanationVersion:study.explanationVersion,collocations:activeCollocations('de',entry),
   examples:[...(entry.example?[entry.example]:[]),...(entry.additionalExamples||[])].map(example=>({...example,de:example.text,studyTranslation:example.translation,[study.explanationLanguage]:example.translation})),
  };});
@@ -65,6 +66,7 @@ export function chineseWords(study) {
   pronunciation:entry.pronunciation,syllables:entry.syllables||wordSyllables(entry.word,entry.pronunciation),partOfSpeech:entry.partOfSpeech,
   meaningEn:study.explanationLanguage==='en'?entry.meaning:'',meaningKo:study.explanationLanguage==='ko'?entry.meaning:'',
   studyLanguage:study.targetLanguage,studyVersion:study.studyVersion,studyMeaning:entry.meaning,
+  studyMeanings:entry.meanings,exampleMeaningIndexes:entry.exampleMeaningIndexes,wordInputPrompt:entry.wordInputPrompt,wordListeningEligible:entry.wordListeningEligible,
   studyExplanationLanguage:study.explanationLanguage,studyExplanationVersion:study.explanationVersion,collocations:activeCollocations('zh',entry),
   sentences:[...(entry.example?[entry.example]:[]),...(entry.additionalExamples||[])].map(example=>({...example,hanzi:example.text,pinyin:example.pronunciation||'',studyTranslation:example.translation,meaningEn:study.explanationLanguage==='en'?example.translation:'',meaningKo:study.explanationLanguage==='ko'?example.translation:''})),
  }));

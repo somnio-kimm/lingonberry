@@ -1,6 +1,6 @@
 import {chooseClozeOptions} from '../../../../js/shared/cloze-choices.js';
 import {findAdjectiveFocusPatterns,pickAdjectiveFocusOption} from './adjective-forms.js';
-import {findSentenceFocus,joinSentenceTiles,createSentenceQuestionId} from '../../../../js/shared/lexicon-sentences.js';
+import {findSentenceFocus,hasVisibleClozeAnswer,joinSentenceTiles,createSentenceQuestionId} from '../../../../js/shared/lexicon-sentences.js';
 import {nounPhraseAlternatives,hasNounPhraseArticle,formAlternatives} from './form-alternatives.js';
 import { wordType } from './dictionary.js';
 import {collectVocabularySpellings} from '../../../../js/shared/vocabulary-spellings.js';
@@ -56,10 +56,12 @@ function findSpan(sentence,form) {
 }
 export function clozeQuestions(words) {
  return words.flatMap(word=>(word.examples||[]).flatMap((example,i)=>{
+  if(example.practiceEligible===false||example.clozeEligible===false)return [];
   const sentence=normalizeSentence(example.de),declared=forms(word);
   if(example.focus!==undefined){
    if(typeof example.focus?.text!=='string'||!example.focus.text.trim())return [];
-   const focus=findSentenceFocus(word,{text:sentence,focus:example.focus},'de');if(!focus)return [];
+   const focus=findSentenceFocus(word,{text:sentence,focus:example.focus},'de');
+   if(!focus||hasVisibleClozeAnswer(sentence,focus,'de'))return [];
    let form=declared.find(form=>form.text===focus.text)
     ||(isSentenceInitial(sentence,focus.start)?declared.find(form=>form.text[0]?.toLocaleUpperCase('de')+form.text.slice(1)===focus.text):null)
     ||{text:focus.text,kind:'focus',path:[]};
@@ -68,13 +70,17 @@ export function clozeQuestions(words) {
   }
   for(const form of declared){
    const span=findSpan(sentence,form.text);
-   if(span)return [{id:createSentenceQuestionId(word.id,i,sentence)+':'+span.start,word,example:{...example,de:sentence},answer:span.text,start:span.start,form}];
+   if(span&&!hasVisibleClozeAnswer(sentence,span,'de'))return [{id:createSentenceQuestionId(word.id,i,sentence)+':'+span.start,word,example:{...example,de:sentence},answer:span.text,start:span.start,form}];
   }
   return [];
  }));
 }
 export function scrambleQuestions(words) {
- return words.flatMap(word=>(word.examples||[]).map((example,i)=>{const sentence=normalizeSentence(example.de);return {id:createSentenceQuestionId(word.id,i,sentence),word,example:{...example,de:sentence},tokens:sentenceTokens(sentence)};})).filter(q=>q.tokens.length>1);
+ return words.flatMap(word=>(word.examples||[]).flatMap((example,i)=>{
+  if(example.practiceEligible===false)return [];
+  const sentence=normalizeSentence(example.de),tokens=sentenceTokens(sentence);
+  return tokens.length>1?[{id:createSentenceQuestionId(word.id,i,sentence),word,example:{...example,de:sentence},tokens}]:[];
+ }));
 }
 function optionForm(word,question) {
  const form=question.form;let text;
@@ -88,7 +94,10 @@ function optionForm(word,question) {
   const alternatives=formAlternatives(word[form.kind]).filter(text=>text!=='—');
   text=alternatives[form.alternativeIndex||0]||alternatives[0];if(!text)return null;
  }
- else if(form.kind!=='focus'){
+ else if(form.kind==='focus'){
+  if(question.answer.toLocaleLowerCase('de')!==question.word.lemma.toLocaleLowerCase('de'))return null;
+ }
+ else {
   let value=word[form.kind];for(const part of form.path)value=value?.[part];
   if(typeof value!=='string'||!value.trim())return null;
   text=formText(form.kind==='declension'?(nounPhraseAlternatives(value,{allowBare:word.article_optional===true})[form.alternativeIndex||0]||nounPhraseAlternatives(value,{allowBare:word.article_optional===true})[0]||value):(formAlternatives(value)[form.alternativeIndex||0]||formAlternatives(value)[0]||value),form.kind,form.withArticle);

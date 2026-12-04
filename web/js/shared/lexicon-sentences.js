@@ -48,16 +48,33 @@ export function findSentenceFocus(word,example,language){
  }
  const exact=matches.filter(match=>match.text===lemma);return exact.length===1?exact[0]:matches.length===1?matches[0]:null;
 }
+// A second visible occurrence turns a recall question into a copying task.
+export function hasVisibleClozeAnswer(text,{start,text:answer},language){
+ const haystack=text.toLocaleLowerCase(language),needle=answer.toLocaleLowerCase(language);
+ if(!needle)return false;
+ for(let index=haystack.indexOf(needle);index>=0;index=haystack.indexOf(needle,index+1)){
+  const end=index+needle.length;
+  if(index<start+needle.length&&end>start)continue;
+  if(['ja','zh'].includes(language)||!letter.test(haystack[index-1]||'')&&!letter.test(haystack[end]||''))return true;
+ }
+ return false;
+}
+export function hasVisibleGapAnswer({parts,answers},language){
+ return answers.some(text=>parts.some(part=>hasVisibleClozeAnswer(part,{start:part.length,text},language)));
+}
+
 export function createSentenceEngine(profile){
  const prepared=new Map();
  function prepareSentencePool(mode,words,locale='en'){
   if(!['cloze','scramble'].includes(mode))return {all:()=>[],choose:()=>undefined};
+  if(words.some(word=>word.referenceOnly))words=words.filter(word=>!word.referenceOnly);
   const rows=words.flatMap(word=>(word.examples||[]).flatMap((example,i)=>{
    if(example.practiceEligible===false||!example.text?.trim()||!example.studyTranslation?.trim())return [];
    const sentence=example.text.normalize('NFC'),id=word.id+':'+i+':'+locale;
    if(mode==='cloze'){
     if(example.clozeEligible===false)return [];
-    const focus=findSentenceFocus(word,example,profile.id);if(!focus)return [];
+    const focus=findSentenceFocus(word,example,profile.id);
+    if(!focus||hasVisibleClozeAnswer(sentence,focus,profile.id))return [];
     return [{mode,id,word,locale,example,sentence,focus,answer:focus.text,type:vocabularyType(word)}];
    }
    const tokens=sentenceTiles(sentence,profile.id);return tokens.length>1?[{mode,id,word,locale,example,sentence,tokens,answer:sentence}]:[];
