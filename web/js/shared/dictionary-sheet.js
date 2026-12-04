@@ -1,7 +1,7 @@
 import {bindCollocationAudio,renderCollocations} from './collocation-view.js';
 import {appendStudySheetNext,renderDictionarySenses} from './study-components.js';
 import {escapeHtml as e} from './ui.js';
-import {readDictionaryMeanings,selectSenseExamples} from './word-example.js';
+import {readDictionaryMeaningRows,selectSenseExamples} from './word-example.js';
 
 const statuses=['new','learning','mastered'];
 
@@ -10,14 +10,14 @@ export function mountDictionarySheet({
  word,language,locale,label,labels,heading,tags='',headingExtra='',className='',
  labelledBy,meaning=word.studyMeaning,renderExample,readTranslation,
  status,statusAttribute='data-status',statusValues={},audioStatusClass='',nextButton,
- speakWord,speakExample,speakCollocation=speakExample,stopSpeech,saveStatus,
+ speakWord,canSpeakWord=true,speakExample,speakCollocation=speakExample,stopSpeech,saveStatus,
  onDismiss,onClose,focusFallback,
 }){
  const focus=document.activeElement;
  const overlay=document.createElement('div');
  overlay.className=['detail-overlay','study-overlay',className].filter(Boolean).join(' ');
  const examples=selectSenseExamples(word,language,meaning);
- const senses=renderDictionarySenses(readDictionaryMeanings(word,language,meaning),examples,{
+ const senses=renderDictionarySenses(readDictionaryMeaningRows(word,language,meaning),examples,{
   title:labels.examples,speakLabel:labels.speakExample,noExample:labels.noExample,
   locale,renderExample,readTranslation,
  });
@@ -27,7 +27,7 @@ export function mountDictionarySheet({
   <div class="detail-sheet-head">
    <button type="button" class="detail-sheet-icon detail-sheet-close close-btn" data-close aria-label="${e(labels.close)}">×</button>
    <div class="detail-sheet-head-center">${tags}</div>
-   <button type="button" class="detail-sheet-icon detail-sheet-speak speak-btn" data-speak aria-label="${e(labels.speakWord)}">🔊</button>
+   <button type="button" class="detail-sheet-icon detail-sheet-speak speak-btn" data-speak aria-label="${e(labels.speakWord)}" ${canSpeakWord?'':'disabled'}>🔊</button>
   </div>
   <div class="study-sheet-core">${heading}${headingExtra}</div>
   ${senses}

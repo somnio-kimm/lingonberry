@@ -17,10 +17,12 @@ try{
   await page.evaluate(async locale=>{
    const {createPresentation}=await import('/js/presentation/multilingual.js');
    localStorage.removeItem('learn-language.en.lexicon.v1');
+   window.disposeSensePresentation?.();
    const host=document.querySelector('main');
-   let route='home';
+   let route='home',cleanup=()=>{};
    const app=createPresentation({language:'en',navigate:next=>{route=next;refresh();},refresh,onPreferences(){}});
-   function refresh(){app.render(route,host);}
+   function refresh(){cleanup();cleanup=app.render(route,host);}
+   window.disposeSensePresentation=()=>{cleanup();app.stop();};
    app.setPreferences({uiLanguage:locale});
    app.setStudy({targetLanguage:'en',explanationLanguage:locale,entries:[
     {id:'pedestrian-person',word:'pedestrian',partOfSpeech:'noun',level:'IELTS 1.0–3.5',

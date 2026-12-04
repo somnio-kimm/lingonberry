@@ -1,3 +1,5 @@
+import {readWordSenses} from '../../../../js/shared/headwords.js';
+import {escapeHtml} from '../../../../js/shared/ui.js';
 import {findSentenceTarget} from './sentence-focus.js';
 const TONE_MAP = {
   a: ['ā','á','ǎ','à'], e: ['ē','é','ě','è'], i: ['ī','í','ǐ','ì'],
@@ -171,3 +173,9 @@ export const Pinyin = {
     });
   }
 };
+
+/** A grouped heteronym has one spelling and a labelled reading per meaning. */
+export function chineseHeadwordMarkup(word){
+ const readings=new Set(readWordSenses(word).map(sense=>sense.pronunciation).filter(Boolean));
+ return readings.size>1?`<span class="py-char-hz">${escapeHtml(word.hanzi)}</span>`:Pinyin.htmlMarkedColumns(word.syllables)||escapeHtml(word.hanzi);
+}

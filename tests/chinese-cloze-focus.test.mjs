@@ -19,7 +19,7 @@ test('invalid explicit positions do not fall back to a different occurrence or e
   assert.equal(findSentenceTarget(invalid.sentences[0],'书'),null);
   assert.ok(!clozeStudyWords([invalid,other]).some(row=>row.id===word.id));
  }
- assert.ok(clozeStudyWords([word,other]).some(row=>row.id===word.id));
+ assert.ok(!clozeStudyWords([word,other]).some(row=>row.id===word.id),'another visible occurrence excludes a new question');
 });
 test('reading and answer feedback mark the reviewed occurrence, including fallback text',()=>{
  const html=Pinyin.htmlSentence(sentence,{blank:'书'}),before=html.split('cloze-blank')[0];
@@ -32,10 +32,11 @@ test('reading and answer feedback mark the reviewed occurrence, including fallba
  assert.match(Pinyin.htmlSentence(erhua,{blank:'点儿'}),/cloze-blank.*diǎnr/);
 });
 test('new Review snapshots preserve the exact target and remain eligible for retesting',()=>{
- const question=snapshotQuestion('cloze',word,sentence),record={id:'wrong',mode:'cloze',wordId:word.id,question};
- assert.equal(question.blankStart,6);assert.equal(resolveWrongQuestion(record,[word]).blankStart,6);
+ const single={hanzi:'他在读书。',focus:{start:3,text:'书'}};
+ const question=snapshotQuestion('cloze',word,single),record={id:'wrong',mode:'cloze',wordId:word.id,question};
+ assert.equal(question.blankStart,3);assert.equal(resolveWrongQuestion(record,[word]).blankStart,3);
  assert.equal(makeReviewQueue([record],[word]).items.length,1);
- assert.equal(sentence.focus.start,6);
+ assert.equal(single.focus.start,3);
 });
 test('historical mismatched blanks remain readable without silently retargeting a retest',()=>{
  const question={...snapshotQuestion('cloze',word,sentence),blankStart:2};
@@ -44,9 +45,9 @@ test('historical mismatched blanks remain readable without silently retargeting 
  const queue=makeReviewQueue([record],[word]);assert.equal(queue.items.length,0);assert.deepEqual(queue.unavailable,[record]);
  assert.equal(JSON.stringify(record),before);
 });
-test('an explicit saved blank remains the historical location for a legacy snapshot',()=>{
+test('a legacy repeated blank remains readable and is unavailable for retest',()=>{
  const {focus,...legacy}=sentence,question={...snapshotQuestion('cloze',word,legacy),blankStart:6};
  const record={mode:'cloze',wordId:word.id,question},before=JSON.stringify(record),resolved=resolveWrongQuestion(record,[word]);
- assert.equal(resolved.retestEligible,true);assert.deepEqual(resolved.sentence.focus,{start:6,text:'书'});
- assert.deepEqual(findSentenceTarget(resolved.sentence,'书'),{start:6,text:'书'});assert.equal(JSON.stringify(record),before);
+ assert.equal(resolved.retestEligible,false);assert.equal(resolved.blankStart,6);
+ assert.equal(resolved.sentence.hanzi,legacy.hanzi);assert.equal(JSON.stringify(record),before);
 });

@@ -39,8 +39,13 @@ export function assembleStudy(study,explanation){
     morphemes:assembleMorphemes(study,explanation),
     readingPractice:study.readingPractice,practiceData:study.practiceData,
     retiredEntries:study.retiredEntries||[],reviewInvalidations:study.reviewInvalidations||[],
-    entries: study.entries.map(entry => ({...entry, meaning: meanings.get(entry.id).meaning,meanings:meanings.get(entry.id).meanings,collocations:assembleCollocations(entry,meanings.get(entry.id)),
-      ...(entry.additionalExamples?.length?{additionalExamples:entry.additionalExamples.map((example,i)=>({...example,translation:meanings.get(entry.id).additionalExampleTranslations[i]}))}:{}),
-      ...(entry.example ? {example: {...entry.example, translation: meanings.get(entry.id).exampleTranslation}} : {})})),
+    entries: study.entries.map(entry => {
+      const translated=meanings.get(entry.id);
+      return {...entry,meaning:translated.meaning,meanings:translated.meanings,wordInputPrompt:translated.wordInputPrompt,
+        exampleMeaningIndexes:translated.exampleMeaningIndexes,collocations:assembleCollocations(entry,translated),
+        ...(entry.additionalExamples?.length?{additionalExamples:entry.additionalExamples.map((example,i)=>({...example,translation:translated.additionalExampleTranslations[i]}))}:{}),
+        ...(entry.example?{example:{...entry.example,translation:translated.exampleTranslation,
+          ...(translated.exampleTranslationFocus?{translationFocus:translated.exampleTranslationFocus}:{})}}:{})};
+    }),
   };
 }

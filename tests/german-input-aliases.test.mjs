@@ -6,7 +6,7 @@ import {germanWords} from '../web/js/presentation/words.js';
 import {vocabularyQuestions,vocabularyAnswerCorrect,snapshotVocabularyQuestion} from '../web/languages/de/js/core/vocabulary-tests.js';
 const dinosaur={id:'dinosaur',word:'Diplodocus',aliases:['Diplodokus'],article:'der',partOfSpeech:'noun',level:'C2',grammar:{source_related_forms:['Diplodoken'],dictionaryLemma:'source-label-only'}};
 for(const locale of ['en','ko'])test(`German ${locale} Word Input accepts declared spelling aliases with an article through assembly and Review`,()=>{
- const core=fixture({entries:[dinosaur]}).data,pair=explanationFixture(core,locale,{entries:[{id:dinosaur.id,meaning:locale==='en'?'diplodocus':'디플로도쿠스'}]}).data;
+ const core=fixture({entries:[dinosaur]}).data,pair=explanationFixture(core,locale,{entries:[{id:dinosaur.id,meaning:locale==='en'?'a long-necked dinosaur':'목이 긴 공룡'}]}).data;
  const word=germanWords(assembleStudy(core,pair))[0],q=vocabularyQuestions('vocabinput',[word],locale)[0];
  assert.equal(q.answer,'der Diplodocus');assert.deepEqual(q.acceptedAnswers,['der Diplodocus','der Diplodokus']);
  for(const candidate of [q,snapshotVocabularyQuestion(q)]){

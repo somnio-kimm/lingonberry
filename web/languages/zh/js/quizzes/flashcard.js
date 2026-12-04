@@ -1,7 +1,8 @@
+import {canPlayBareChineseWord} from '../services/listening-tests.js';
 import {headwordsForInventory,readWordSenses} from '../../../../js/shared/headwords.js';
 import {createFlashcardStudy} from '../../../../js/shared/flashcard-study.js';
 import {Store} from '../services/store.js';
-import {Pinyin} from '../services/pinyin.js';
+import {Pinyin,chineseHeadwordMarkup} from '../services/pinyin.js';
 import {TTS} from '../services/tts.js';
 import {Haptic} from '../services/haptic.js';
 import {showStatusSheet,hskBandLabel,chineseHeadwordTypes,chineseHeadwordStatus,wordlistCombinedFilterMarkup,filterByStudyStatus,filterByPosTag} from '../components.js';
@@ -58,11 +59,12 @@ export function renderFlashcard(el){
    locale:Store.uiLang,language:'zh',readMeaning:wordMeaning,readTranslation:sentenceMeaning,
    filters:wordlistCombinedFilterMarkup(filterByPosTag(active,state.pos),state.status,filterByStudyStatus(active,state.status),state.pos,active,state.open,{},true),
    bindFilters,
-   renderHeading:word=>`<span class="py-per-char--fc">${Pinyin.htmlMarkedColumns(word.syllables)}</span>`,
+   renderHeading:word=>`<span class="py-per-char--fc">${chineseHeadwordMarkup(word)}</span>`,
    renderTags:word=>`<span class="detail-badge detail-badge-hsk">${e(hskBandLabel(word.hskLevel))}</span>${chineseHeadwordTypes(word).map(label=>`<span class="detail-badge detail-badge-pos">${e(label)}</span>`).join('')}`,
    renderExample:example=>Pinyin.htmlSentence(example),
    warning,
    openWord:word=>showStatusSheet(word.id,draw,word),
+   canSpeakWord:word=>canPlayBareChineseWord(word,Store.words),
    speakWord:word=>TTS.speak(word.hanzi),
    speakExample:text=>TTS.speak(text),
   });

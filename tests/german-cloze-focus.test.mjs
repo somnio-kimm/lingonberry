@@ -15,7 +15,7 @@ test('an exact explicit target keeps its existing typed form for distractor sele
 test('invalid or ambiguous explicit targets do not fall back to a different occurrence',()=>{
  for(const focus of [null,{}, {text:'gut',start:4},{text:'absent',start:0},{text:'gut',start:-1}])assert.equal(clozeQuestions([{...word,examples:[{de:text,focus}]}]).length,0);
  assert.equal(clozeQuestions([{...word,examples:[{de:'gut und gut',focus:{text:'gut'}}]}]).length,0);
- assert.equal(clozeQuestions([{...word,examples:[{de:'gut und gut',focus:{text:'gut',start:8}}]}])[0].start,8);
+ assert.equal(clozeQuestions([{...word,examples:[{de:'gut und gut',focus:{text:'gut',start:8}}]}]).length,0);
 });
 test('legacy examples without explicit focus retain their previous lemma and form lookup',()=>{
  const [q]=clozeQuestions([{...word,examples:[{de:text}]}]);assert.equal(q.start,0);assert.equal(q.answer,'Gut');assert.equal(q.form.kind,'lemma');

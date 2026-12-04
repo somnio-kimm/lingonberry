@@ -1,6 +1,7 @@
 import {renderStudyMeaning} from '../shared/meaning-display.js';
 import {morphemeOriginText} from '../shared/morpheme-text.js';
 import {newestMistakesFirst} from '../shared/review-order.js';
+import {hasLeakedVocabularyPrompt} from '../shared/vocabulary.js';
 import {renderVocabularyView} from '../shared/vocabulary-view.js';
 import {renderStudyMenu,renderStudyLevels} from '../shared/study-menu-view.js';
 import {createFlashcardStudy} from '../shared/flashcard-study.js';
@@ -30,7 +31,7 @@ import {assignEnglishLevel} from '../shared/english-levels.js';
 import {APP_NAME} from '../shared/app-config.js';
 import {orderStudyModes} from '../shared/study-modes.js';
 import {renderLexiconSentence} from '../shared/lexicon-sentence-view.js';
-import {joinSentenceTiles} from '../shared/lexicon-sentences.js';
+import {hasVisibleClozeAnswer,hasVisibleGapAnswer,joinSentenceTiles} from '../shared/lexicon-sentences.js';
 import {STUDY_TOPICS,studyTopicLabel} from '../shared/study-topics.js';
 import {shuffle} from '../shared/random.js';
 import {escapeHtml as e,showQuizBurst} from '../shared/ui.js';
@@ -50,6 +51,12 @@ export function createPresentation({language,navigate,refresh,onPreferences,prog
  let headwords=createHeadwords([]),morphemeModel,typing,practiceCleanup,japaneseFurigana,sampleReadingChoice;
  let reviewContent=createReviewContentPolicy(),study,words=[],exercises=[],previousQuestionId,byId=new Map(),question,feedback,input='',reviewQueue=null,reviewResults,chosenTokens=[],closeSheet=()=>{};
  const isCurrentQuestion=q=>reviewContent.isCurrent(q)&&(!q.exercise||isValidExerciseQuestion(q));
+ const canRetest=q=>{
+  if(!isCurrentQuestion(q)||hasLeakedVocabularyPrompt(q))return false;
+  if(q.mode!=='cloze')return true;
+  if(q.gapFill)return !hasVisibleGapAnswer(q.gapFill,language);
+  return !(q.focus&&typeof q.sentence==='string'&&hasVisibleClozeAnswer(q.sentence,q.focus,language));
+ };
  const filters=new Map();let lastRenderedRoute;
  const locale=()=>store.state.preferences.uiLanguage,t=value=>lexiconText(locale(),value);
  const screenTitle=mode=>screens[mode]?.title||exerciseLabel(mode,locale());
@@ -95,7 +102,7 @@ export function createPresentation({language,navigate,refresh,onPreferences,prog
  function state(route){if(!filters.has(route))filters.set(route,{query:'',pos:'all',status:'all',open:false,mode:'all',formKind:'all',questionType:'all',phraseCategory:'all'});return filters.get(route);}
  function pool(route){
   const f=state(route),query=fold(f.query);
-  const candidates=words.filter(word=>matchesStudyLevel(word,store.state.preferences.studyLevel,profile)&&(f.pos==='all'||word.pos===f.pos)&&(route!=='flashcards'||matchesStatus(word,f.status)));
+  const candidates=words.filter(word=>(route==='wordlist'||!word.referenceOnly)&&matchesStudyLevel(word,store.state.preferences.studyLevel,profile)&&(f.pos==='all'||word.pos===f.pos)&&(route!=='flashcards'||matchesStatus(word,f.status)));
   const list=(isGroupedRoute(route)?headwords.group(candidates):candidates).filter(word=>(route==='flashcards'||matchesStatus(word,f.status))&&(!query||word.search.includes(query)));
   if(query){const rank=word=>word.searchLemma===query?0:word.searchAliases.includes(query)?1:word.searchLemma.startsWith(query)?2:3;list.sort((a,b)=>rank(a)-rank(b));}
   return list;
@@ -318,6 +325,7 @@ export function createPresentation({language,navigate,refresh,onPreferences,prog
   const types=new Map(all.map(({question})=>[questionType(question),questionLabel(question)]));
   if(active.mode!=='all'&&!types.has(active.mode))active.mode=f.mode='all';
   const rows=all.filter(row=>matches(row,active));
+  const eligible=rows.filter(row=>canRetest(row.question));
   const definitions=[
    ['level','Study Level',profile.levels,levelLabel],
    ['pos','Part of Speech',['all',...new Set(all.map(row=>wordFor(row).pos))],id=>t(typeName({pos:id}))],
@@ -335,8 +343,8 @@ export function createPresentation({language,navigate,refresh,onPreferences,prog
    return prompt+correct+field('Wrong Answer',e(answer||(['listenword','listensentence'].includes(q.mode)?listeningLabels(locale()).noAnswer:'')));
   };
   const cards=rows.map(row=>{const word=wordFor(row);return {id:row.id,wordId:word.id,modeKey:questionType(row.question),mode:questionLabel(row.question),pos:t(typeName(word)),level:levelLabel(word.level),count:row.count,headingHtml:heading(word),meaning:word.studyMeaning,meaningWord:word,meaningLanguage:word.studyExplanationLanguage||study?.explanationLanguage||row.question.locale||locale(),answerHtml:answerDetails(row)};});
-  return renderLexiconReview(host,{t,rows:cards,total:all.length,groups,open:f.open},{
-   setOpen:value=>{f.open=value;},setFilter:(key,value)=>{if(key==='level')change('studyLevel',value);else f[key]=value;refresh();},clear:()=>{store.clearWrongs();refresh();},remove:id=>{store.removeWrong(id);refresh();},openWord:id=>{const word=byId.get(id);if(word)details(word);},retest:()=>{reviewQueue=JSON.parse(JSON.stringify(rows));reviewResults={correct:0,incorrect:0,skipped:0};resetQuestion();navigate('retest');},
+  return renderLexiconReview(host,{t,rows:cards,total:all.length,retestCount:eligible.length,groups,open:f.open},{
+   setOpen:value=>{f.open=value;},setFilter:(key,value)=>{if(key==='level')change('studyLevel',value);else f[key]=value;refresh();},clear:()=>{store.clearWrongs();refresh();},remove:id=>{store.removeWrong(id);refresh();},openWord:id=>{const word=byId.get(id);if(word)details(word);},retest:()=>{reviewQueue=JSON.parse(JSON.stringify(eligible));reviewResults={correct:0,incorrect:0,skipped:0};resetQuestion();navigate('retest');},
   });
  }
 
@@ -361,7 +369,7 @@ export function createPresentation({language,navigate,refresh,onPreferences,prog
   study=value;
   store.migrateEquivalentEntries(value?.retiredEntries);
   reviewContent=createReviewContentPolicy(value);
-  if (reviewQueue) reviewQueue=reviewQueue.filter(row=>isCurrentQuestion(row.question));
+  if (reviewQueue) reviewQueue=reviewQueue.filter(row=>canRetest(row.question));
 
   words=studyWords(value);
   for (const word of words) {
@@ -371,7 +379,7 @@ export function createPresentation({language,navigate,refresh,onPreferences,prog
   }
   words.sort((left,right)=>left.lemma.localeCompare(right.lemma,language));
   headwords=createHeadwords(words);
-  exercises=prepareLanguageExercises(value,words);
+  exercises=prepareLanguageExercises(value,words.filter(word=>!word.referenceOnly));
   sampleReadingChoice=language==='ja'?createReadingChoiceSampler(exercises,words):undefined;
   byId=new Map(words.map(word=>[word.id,word]));
   japaneseFurigana=language==='ja'?createJapaneseFurigana(words,value?.practiceData,value?.readingPractice):undefined;

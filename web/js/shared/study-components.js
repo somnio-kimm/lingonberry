@@ -1,6 +1,6 @@
 import {renderStudyIcon} from './study-icons.js';
 import {escapeHtml as e} from './ui.js';
-import {readDictionaryMeanings} from './word-example.js';
+import {readDictionaryMeaningRows} from './word-example.js';
 /** Canonical German/Chinese study patterns. Geometry and colours live in study-theme.css. */
 export function renderStudySearch({id,value='',label='Search',controls='',afterInput=''}){
  return `<div class="card study-search">${controls}<input id="${e(id)}" class="input-field" type="search" inputmode="text" enterkeyhint="search" placeholder="${e(label)}" aria-label="${e(label)}" value="${e(value)}" autocomplete="off" autocapitalize="none">${afterInput}</div>`;
@@ -54,7 +54,14 @@ function renderNumberedStudyText(number,html){
 }
 
 export function renderDictionaryMeanings(word,language,meaning){
- return readDictionaryMeanings(word,language,meaning).map((line,index)=>renderNumberedStudyText(index+1,e(line))).join('');
+ return readDictionaryMeaningRows(word,language,meaning).map((row,index)=>renderNumberedStudyText(index+1,renderSenseText(row))).join('');
+}
+
+function renderSenseText(row){
+ if(typeof row==='string')return e(row);
+ const {meaning,readings}=row;
+ const label=readings.length?`<span class="study-sense-reading" lang="zh-Latn-pinyin">${e(readings.join(' / '))}</span> `:'';
+ return label+e(meaning);
 }
 
 export function renderDictionarySenses(meanings,examples,{title,speakLabel,renderExample,readTranslation=example=>example.studyTranslation,noExample='',locale,includeUnpaired=true}){
@@ -66,9 +73,9 @@ export function renderDictionarySenses(meanings,examples,{title,speakLabel,rende
   const translation=readTranslation(example);
   byNumber[group].push(`<div class="study-example fc-example-block example-with-audio" data-sense-id="${e(word.id)}"><button type="button" class="example-speak word-listen" data-example="${index}" aria-label="${e(speakLabel)}">🔊</button>${renderExample(example,word)}${translation&&translation!==example.text?`<div class="example-translation" lang="${e(locale)}">${e(translation)}</div>`:''}</div>`);
  });
- const senses=meanings.map((meaning,index)=>{
+ const senses=meanings.map((row,index)=>{
   const group=byNumber[index+1];
-  return `<div class="study-dictionary-sense"><div class="study-sheet-meaning" lang="${e(locale)}">${renderNumberedStudyText(index+1,e(meaning))}</div>${group.length?`<div class="study-examples study-sense-examples">${group.join('')}</div>`:''}</div>`;
+  return `<div class="study-dictionary-sense"><div class="study-sheet-meaning" lang="${e(locale)}">${renderNumberedStudyText(index+1,renderSenseText(row))}</div>${group.length?`<div class="study-examples study-sense-examples">${group.join('')}</div>`:''}</div>`;
  }).join('');
  const unpaired=byNumber[0].join('');
  const extra=unpaired?`<div class="study-examples"><h3>${e(title)}</h3>${unpaired}</div>`:'';

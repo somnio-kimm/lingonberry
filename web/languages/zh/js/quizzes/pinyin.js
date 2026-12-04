@@ -1,3 +1,4 @@
+import {canPlayBareChineseWord} from '../services/listening-tests.js';
 import {renderStudyMeaning} from '../../../../js/shared/meaning-display.js';
 import { showQuizBurst } from '../components.js';
 import { snapshotQuestion } from '../services/wrong-review.js';
@@ -154,7 +155,7 @@ export function renderPinyinQuiz(el,session={}) {
       <div class="quiz-after-filter">
       <div class="card" style="text-align:center">
         <div class="vocab-question-top vocab-question-top--audio">
-          <button type="button" class="word-listen speak-btn" aria-label="${t('listenWord')}">🔊</button>
+          <button type="button" class="word-listen speak-btn" aria-label="${t('listenWord')}" ${canPlayBareChineseWord(word,Store.words)?'':'disabled'}>🔊</button>
         </div>
         <div class="pinyin-quiz-word">
           <div class="py-per-char" style="${Pinyin.syllableRowStyle(word.syllables)}" role="group" aria-label="${word.hanzi}">

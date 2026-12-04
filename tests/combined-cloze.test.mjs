@@ -72,3 +72,12 @@ test('translated Cloze draws an aligned target ahead of an unaligned example',()
  const q=chooseCombinedCloze({engine,words:[unaligned,...words],exercises:[],locale:'ko',random:()=>0});
  assert.equal(q.word.id,'take-off');
 });
+
+test('an expression cannot be drawn if another visible part contains its missing answer',()=>{
+ const exposed=gaps.map(row=>({...row,prompt:'Write a title, then ___ it ___.',
+  gapFill:{parts:['Write a title, then ',' it ','.'],answers:['write','down']}}));
+ for(const answerMode of ['choice','input']){
+  const q=chooseCombinedCloze({engine,words,exercises:exposed,locale:'ko',answerMode,random:()=>0});
+  assert.equal(q.word.id,'take-off');
+ }
+});
