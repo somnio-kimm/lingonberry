@@ -132,9 +132,6 @@ export function renderPinyinQuiz(el,session={}) {
 
     if (!pool.length) {
       el.innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-          <div class="section-title" style="margin:0">${session.title ?? t('mode_pinyin')}</div>
-        </div>
         ${session.modeTabs || ''}
       ${session.question?'':wordlistCombinedFilterMarkup(forStatusRow, filters.status, forTagRow, filters.pos, forTagRow, filters.open)}
         <div class="quiz-after-filter card" style="text-align:center;padding:28px">
@@ -147,9 +144,6 @@ export function renderPinyinQuiz(el,session={}) {
     }
 
     el.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-        <div class="section-title" style="margin:0">${session.title ?? t('mode_pinyin')}</div>
-      </div>
       ${session.modeTabs || ''}
       ${session.question?'':wordlistCombinedFilterMarkup(forStatusRow, filters.status, forTagRow, filters.pos, forTagRow, filters.open)}
       <div class="quiz-after-filter">

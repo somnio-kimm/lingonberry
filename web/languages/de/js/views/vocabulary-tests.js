@@ -10,7 +10,7 @@ export function renderVocabularyTest(el,ctx,mode,session={}){
  const details=createStudyControls(el,ctx);
  return renderVocabularyView(el,{
   mode,language:'de',locale:getLocale,
-  labels:{title:t(mode==='vocabinput'?'Word input':'Meaning quiz'),listen:t('Listen to word'),answer:t('Your answer'),correct:t('Correct'),incorrect:t('Incorrect'),submit:t('Submit'),skip:t('Skip'),next:t('Next'),empty:t('Not enough vocabulary matches these filters. Meaning options must share the same word type.'),audioError:t('German speech is unavailable. Download a German voice in the phone’s speech settings.')},
+  labels:{listen:t('Listen to word'),answer:t('Your answer'),correct:t('Correct'),incorrect:t('Incorrect'),submit:t('Submit'),skip:t('Skip'),next:t('Next'),empty:t('Not enough vocabulary matches these filters. Meaning options must share the same word type.'),audioError:t('German speech is unavailable. Download a German voice in the phone’s speech settings.')},
   words:({status,pos})=>filterStudyStatus(studyWords(pool,level,{pos}),ctx.store,status),
   createPool:(words,locale)=>createVocabularyPool(mode,words,locale,'vocabulary',{meaningWords:ctx.words}),
   filters:({status,pos,open})=>studyFilterMarkup(pool,ctx.store,status,pos,open),

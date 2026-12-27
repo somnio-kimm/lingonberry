@@ -11,6 +11,7 @@ import { renderToneQuiz } from '../quizzes/tone.js';
 import { renderClozeQuiz } from '../quizzes/cloze.js';
 import { renderScrambleQuiz } from '../quizzes/scramble.js';
 import {escapeHtml as escape} from '../../../../js/shared/ui.js';
+import {modeTitle} from '../components.js';
 export const reviewState={session:null,filters:{level:null,tag:'all',mode:'all',status:'all',open:false}};
 export function renderRetest(el){
  if(reviewState.session?.items.some(item=>!Store.isReviewQuestionCurrent(item.question)))reviewState.session=null;
@@ -27,7 +28,7 @@ export function renderRetest(el){
    });
    return;
   }
-  const item=session.items[session.index];el.innerHTML=`<div class='retest-progress' role='status'>${t('retestQuestion')} ${session.index+1} / ${session.items.length}</div>${item.question.originalMissing?`<p class='wrong-details-note'>${t('retestCurrentExample')}</p>`:''}<div id='retest-question' data-review-mode='${item.mode}' data-review-id='${escape(item.recordId)}'></div>`;
+  const item=session.items[session.index];el.innerHTML=`<div class='retest-progress' role='status'>${t('retestQuestion')} ${session.index+1} / ${session.items.length} · ${escape(modeTitle(item.mode))}</div>${item.question.originalMissing?`<p class='wrong-details-note'>${t('retestCurrentExample')}</p>`:''}<div id='retest-question' data-review-mode='${item.mode}' data-review-id='${escape(item.recordId)}'></div>`;
   const options={question:item.question,onAnswer:(correct,input,parts=[],expected=null,metadata={})=>{if(session.results[session.index])return;session.results[session.index]={correct,input};Store.recordWrongRetest(item.recordId,input,correct,parts,expected,metadata);},onNext:advance,onSkip:()=>{if(session.results[session.index])return;session.results[session.index]={skipped:true};advance();}};
   const renderers={pinyin:renderPinyinQuiz,tone:renderToneQuiz,cloze:renderClozeQuiz,scramble:renderScrambleQuiz,vocabinput:renderWordInput,vocabmeaning:renderMeaningQuiz,listenword:renderListeningTest,listensentence:renderListeningTest};childCleanup=renderers[item.mode](el.querySelector('#retest-question'),options)||(()=>{});
  }

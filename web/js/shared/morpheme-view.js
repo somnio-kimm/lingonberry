@@ -61,7 +61,6 @@ export function renderMorphemeInventory(host,{
  const kindFilter=renderRootKindFilter(t,model.kinds,state.rootKind);
  const filters=renderStudyFilterPanel({title:t('Filters'),open:state.open,body:kindFilter.beforeGroups,picks:kindFilter.beforePicks});
  host.innerHTML = `<div class="lexicon-view">
-  <h2 class="section-title study-list-title">${e(t('Root Families'))}</h2>
   ${renderStudySearchWithFilters({id:'root-search',value:state.rootQuery||'',label:t('Search'),filters})}
   <div data-root-list data-total="${model.total}" class="study-reference-list"></div>
  </div>`;

@@ -78,8 +78,10 @@ Do not style a nested word list through a broad descendant selector: the outer r
 
 ## Interaction and language contract
 
-- Dictation uses `renderStudyQuizHeader` followed immediately by `renderStudyTabs` with `variant:'listening'`, then Filters, then the question. Word is left and Sentence is right. All languages reuse these renderers; do not put a separate compact switch below Filters. Saved-question retests omit the mode switch.
-- Quiz headers show the title alone. Word-choice answers check on tap and then show Next. Do not add Submit to selection questions. Typing uses Submit and the device keyboard; Chinese pinyin input retains its dedicated keyboard.
+- Use the top app header for the screen title. Reserve headings in the content for distinct sections, questions and outcomes.
+- Word List and Root Families pin the shared search-and-filter card below the app header, with the results scrolling underneath. Tap the pinned field to search in place. Expanded filters can scroll inside their own bounded area.
+- Dictation starts with `renderStudyTabs` using `variant:'listening'`, then Filters, then the question. Word is left and Sentence is right. Saved-question retests omit the mode switch.
+- Word-choice answers check on tap and then show Next. Do not add Submit to selection questions. Typing uses Submit and the device keyboard; Chinese pinyin input retains its dedicated keyboard.
 - Submit, Skip and Next stay at the end of content, above the navigation by normal page flow. Do not make them floating overlays.
 - Meaning Quiz and Cloze quiz cards omit the speaker. Word List details continue to offer audio. Meaning Quiz and Word Input remain vocabulary-only. Put specialist features in their own Study sections unless the user explicitly asks to merge them.
 - German/Chinese Collocations is retired: omit the Study route, fresh questions and Word List/detail/search references through the shared capability policy and presentation projection. Retain stored question snapshots and the standard vocabulary feedback path for historical retests.

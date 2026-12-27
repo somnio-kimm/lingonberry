@@ -70,7 +70,7 @@ export function renderClozeQuiz(el,session={}) {
 
   function draw() {
     if(!alive)return;childCleanup();
-    el.innerHTML=`<div class="sentence-quiz-header"><div class="section-title">${t('mode_cloze')}</div></div>${filters.markup()}<div data-sentence-body></div>`;filters.bind(el);const host=el.querySelector('[data-sentence-body]');
+    el.innerHTML=`${filters.markup()}<div data-sentence-body></div>`;filters.bind(el);const host=el.querySelector('[data-sentence-body]');
     if(!word){host.innerHTML=`<section class="card empty-wrong quiz-after-filter"><p>${t('noWordsFilter')}</p></section>`;return;}
     const focus=findSentenceTarget(sentence,blank),view={mode:'cloze',word,locale:word.studyExplanationLanguage||Store.uiLang,sentence:sentence.hanzi,example:sentence,answer:blank,focus:focus||{start:0,text:blank},translationFocus:readQuestionTranslationFocus(session.question,sentence),correctOption:blank,options:options.map(option=>({id:option.hanzi,text:option.hanzi,meaning:wordMeaning(option),word:option}))};
     const text=key=>t({'Show Reading':'showPinyin','Skip':'skip','Next':'nextQ'}[key]||key);
