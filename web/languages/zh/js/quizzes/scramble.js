@@ -71,7 +71,7 @@ export function renderScrambleQuiz(el,session={}) {
 
   function draw() {
     if(!alive)return;childCleanup();
-    el.innerHTML=`<div class="sentence-quiz-header"><div class="section-title">${t('mode_scramble')}</div></div>${filters.markup()}<div data-sentence-body></div>`;filters.bind(el);const host=el.querySelector('[data-sentence-body]');
+    el.innerHTML=`${filters.markup()}<div data-sentence-body></div>`;filters.bind(el);const host=el.querySelector('[data-sentence-body]');
     if(!word){host.innerHTML=`<section class="card empty-wrong quiz-after-filter"><p>${t('noWordsFilter')}</p></section>`;return;}
     const projected=projectScrambleTiles(chosen,pool,tile=>tile.hanzi),tiles=projected.tiles,view={mode:'scramble',word,locale:word.studyExplanationLanguage||Store.uiLang,sentence:sentence.hanzi,example:sentence,answer:sentence.hanzi,tokens:projected.tokens,pool:projected.pool};
     const text=key=>t({'Show Reading':'showPinyin','Speak Example':'listenSentence','Your Answer':'yourAnswer','Reset':'reset','Submit':'submit','Skip':'skip','Next':'nextQ'}[key]||key);

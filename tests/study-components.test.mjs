@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {renderStudySearch,renderStudyTabs,renderStudyReferenceHeading,renderStudyQuizHeader,renderStudyReviewFilters} from '../web/js/shared/study-components.js';
+import {renderStudySearch,renderStudyTabs,renderStudyReferenceHeading,renderStudyReviewFilters} from '../web/js/shared/study-components.js';
 test('shared search preserves typed text safely and uses the established device-search input',()=>{
  const html=renderStudySearch({id:'query',value:'<script>"',label:'검색'});assert.match(html,/class="card study-search"/);assert.match(html,/inputmode="text"/);assert.match(html,/enterkeyhint="search"/);assert.match(html,/aria-label="검색"/);assert.ok(!html.includes('<script>'));
 });
@@ -15,12 +15,6 @@ test('Dictation tabs reuse the German/Chinese full-width control variant with sa
  const html=renderStudyTabs({label:'받아쓰기 모드',options:[{value:'word',label:'단어'},{value:'sentence',label:'문장 <>'}],selected:'word',attribute:'data-kind',variant:'listening'});
  assert.match(html,/class="listening-mode-controls"/);assert.match(html,/class="btn-small" data-kind="word" aria-pressed="true"/);assert.ok(html.indexOf('단어')<html.indexOf('문장'));assert.match(html,/문장 &lt;&gt;/);assert.throws(()=>renderStudyTabs({options:[],attribute:'data-kind',variant:'unknown'}),/variant/);
 });
-
-test('the quiz header shows only the escaped title',()=>{
- const html=renderStudyQuizHeader({title:'<Dictation>'});
- assert.equal(html,'<div class="vocab-quiz-header"><div class="section-title">&lt;Dictation&gt;</div></div>');
-});
-
 
 test('combined Review filters preserve groups, counts, selection and escaped package values',()=>{
  const html=renderStudyReviewFilters({open:true,groups:[{key:'mode',title:'Exercise Type',selected:'cloze',options:[{value:'cloze',label:'Cloze',count:2},{value:'<x>',label:'<Unsafe>',count:0}]}]});

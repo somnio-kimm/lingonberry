@@ -115,7 +115,6 @@ html,body{background:var(--bg);color:var(--text)}
 .set-support,.set-github{background:var(--line);color:var(--blue)}
 .wrong-card-heading .badge{display:inline-flex;gap:6px;flex-wrap:wrap;border-radius:10px;padding:5px 10px}
 .wrong-heading{margin:0 0 12px;align-items:center}
-.wrong-heading .section-title,.wrong-heading h2{margin:0;font-size:15px;font-weight:600;line-height:1.4}
 .del-wrong,.dismiss-wrong{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;width:32px;height:32px;min-height:32px;padding:0;margin:0;border:0;border-radius:10px;background:var(--red-soft);color:var(--red);font-size:21px;line-height:1}
 
 /* Review questions stay distinct from vocabulary definitions and choice history. */
@@ -188,7 +187,8 @@ main:has(.set-page){padding:10px 12px calc(var(--tab-h) + 6px)}
 #main-nav button,.tab-btn{max-width:none}
 .card,.panel{padding:var(--study-card-padding);border:var(--study-card-border) solid var(--card-border);border-radius:var(--study-card-radius);margin:0 0 var(--study-section-gap);min-width:0}
 .section-title{font-size:var(--study-title-size);font-weight:600;line-height:1.2;margin:20px 0 8px}
-.study-list-title{margin:0 0 8px}
+.study-result-count{margin:0 0 8px;font-size:var(--study-control-font-size);color:var(--secondary);font-variant-numeric:tabular-nums}
+.wrong-heading .study-result-count{margin:0}
 .primary,.btn-primary,.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 20px;border:0;border-radius:12px;font-size:15px;font-weight:600;line-height:normal;min-height:44px}
 .btn-small,.text-button{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:6px 14px;border:0;border-radius:8px;font-size:13px;font-weight:600;line-height:normal;min-height:32px}
 .quiz-status-btn{padding:6px 12px;border-radius:10px;font-size:13px;font-weight:600;line-height:normal;min-height:0}
@@ -204,8 +204,6 @@ main:has(.set-page){padding:10px 12px calc(var(--tab-h) + 6px)}
 .menu-card:active,.quiz-card:active{transform:none;background:var(--line)}
 .menu-label,.quiz-label{font-size:15px;font-weight:500;line-height:1.4;text-align:center;color:var(--text);overflow-wrap:anywhere}
 .menu-icon,.quiz-icon{line-height:1;color:var(--secondary)}
-.fc-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 12px}
-.fc-toolbar .section-title{margin:0}
 .fc-tools{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;line-height:normal;color:var(--secondary)}
 .fc-navigation{display:flex;gap:12px;justify-content:center;margin-top:16px}
 .fc-nav{width:56px;height:56px;min-height:0;padding:0;border:.5px solid var(--card-border);font-size:28px;line-height:normal}
@@ -214,8 +212,6 @@ main:has(.set-page){padding:10px 12px calc(var(--tab-h) + 6px)}
 .wl-speak{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;min-height:44px;padding:4px;font-size:18px;line-height:1}
 .wl-meaning,.example-translation{font-size:var(--study-meaning-size);line-height:normal;margin-top:2px}
 .wl-meaning{margin-top:0}
-.vocab-quiz-header,.sentence-quiz-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;min-height:18px}
-.vocab-quiz-header .section-title,.sentence-quiz-header .section-title{margin:0}
 #vocab-answer{padding:0;margin:0;border-radius:0;font:inherit;font-size:22px;line-height:normal}
 #listening-answer{margin:0;border-radius:0}
 .vocab-choice,.opt-btn{min-height:0;line-height:normal}
@@ -432,19 +428,25 @@ html:has(.quiz-action-bar),html:has(.quiz-next-bar){scroll-padding-bottom:calc(7
 #main-nav,#tab-bar{background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none;border-top:1px solid var(--line)}
 #main-nav .tab-btn,#tab-bar .tab-btn{font-weight:500;gap:5px}
 .section-title,.card-title{letter-spacing:-.015em}
-/* Search and filter controls share one card. */
+/* Keep search and filters above the scrolling list in both app scroll layouts. */
+.study-search-dock{
+ position:sticky;inset-block-start:calc(var(--nav-h) + var(--safe-t));z-index:2;
+ padding-block:8px;margin-block:-8px 8px;background:var(--bg);
+}
+#main .study-search-dock{inset-block-start:0}
+.study-search-dock .study-search{margin-block-end:0}
 .study-search-filters{min-width:0}
-.study-search-filters .filter-fold{border:0;background:transparent}
+.study-search-filters .filter-fold{border:0;background:transparent;--filter-chevron-inset:4px}
 .study-search-filters .filter-fold-sum{padding-inline-start:0}
-.study-search-filters .filter-fold-sum::after{right:4px}
-.study-search-filters .filter-fold-body{padding-inline:0}
+.study-search-filters .filter-fold-body{
+ padding-inline:0;max-block-size:min(220px,28dvh);overflow-y:auto;overscroll-behavior-y:contain;
+}
 
 /* A fixed, manageable round with direct classification outside the reading surface. */
 .flashcard-study{max-width:680px;margin-inline:auto}
-.flashcard-study .fc-toolbar{margin-bottom:18px}
-.flashcard-study .fc-toolbar h2{font-size:20px;font-weight:650}
 .flashcard-study #flashcard-count{font-size:14px;color:var(--secondary);font-weight:500}
 .fc-session-controls{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:12px}
+.fc-session-actions{display:flex;align-items:center;gap:12px}
 .fc-session-controls label{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--secondary)}
 .fc-session-controls select{min-height:44px;min-width:122px;max-width:100%;padding:8px 12px;margin:0;border:1px solid var(--card-border);border-radius:8px;background:var(--card);color:var(--text);font:inherit;font-size:14px}
 .fc-session-controls .btn-small{min-height:44px;background:transparent;color:var(--text);border:1px solid var(--card-border)}

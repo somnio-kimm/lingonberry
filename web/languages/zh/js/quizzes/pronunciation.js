@@ -13,7 +13,7 @@ export function renderPronunciationQuiz(host) {
   function draw() {
     const title = t('mode_pronunciation');
     modes[mode](host, {
-      title, filters,
+      filters,
       modeTabs:renderStudyTabs({
         label:title,
         options:Object.keys(modes).map(value=>({value,label:t('mode_'+value)})),

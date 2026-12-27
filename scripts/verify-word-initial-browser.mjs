@@ -1,4 +1,4 @@
-import {searchWordList} from './browser-study-helpers.mjs';
+import {searchWordList,verifyPinnedSearch} from './browser-study-helpers.mjs';
 import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
 import {join} from 'node:path';
@@ -35,6 +35,11 @@ try{
   },{language,locale,theme});
   const initials=page.locator('[data-word-initial]'),chooseInitial=value=>initials.locator(`[data-initial-value="${value}"]`).click(),rows=page.locator('#wordlist-results .wl-row'),search=page.locator('#search-input');
   await search.waitFor();await openFilters(page);await initials.waitFor();
+  assert.equal(await page.locator('main h2').count(),0);
+  await searchWordList(page,fixture.book);
+  await verifyPinnedSearch(page,search);
+  assert.ok(await page.locator('.filter-fold').evaluate(node=>node.open));
+  await searchWordList(page,'');
   const controlLayout=await search.evaluate(node=>{
    const card=node.closest('.study-search'),body=card.querySelector('.filter-fold-body'),order=['#search-input','[data-word-initial]','[data-f=all]','[data-tag=all]'].map(selector=>card.querySelector(selector));
    return {ordered:order.every((element,i)=>element&&(i===0||Boolean(order[i-1].compareDocumentPosition(element)&Node.DOCUMENT_POSITION_FOLLOWING))),rows:[...body.querySelectorAll('.wl-filter-row')].map(row=>[getComputedStyle(row).overflowX,getComputedStyle(row).flexWrap,getComputedStyle(row.firstElementChild).flexShrink])};

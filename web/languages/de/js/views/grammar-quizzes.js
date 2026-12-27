@@ -66,8 +66,7 @@ function renderGrammarQuiz(el,ctx,initialMode,session={}) {
   const noun=question?.noun?{...wordsById.get(question.noun.id),...question.noun}:null;
   const nominal=['cases','adjendings'].includes(mode);
   const nominalSelectors=nominal&&!session.question?`<div class="grammar-selectors nominal-selectors"><label>${t('Case')}<select id="grammar-case">${options(CASES,caseLabel)}</select></label><label>${t('Grammatical number')}<select id="grammar-number">${options(['singular','plural'],numberLabel)}</select></label>${mode==='adjendings'?`<label>${t('Article pattern')}<select id="grammar-pattern">${options(['strong','weak','mixed'],patternLabel)}</select></label><label>${t('Gender / plural')}<select id="grammar-gender">${options(['masculine','feminine','neuter','plural'],genderLabel)}</select></label>`:''}</div>`:'';
-  el.innerHTML=`<div class="sentence-quiz-header"><div class="section-title">${t(modeTitle(mode))}</div></div>
-   ${inputFamily&&!session.question?`<div class="form-mode-controls" role="group" aria-label="${t('Exercise type')}">${['verbforms','cases','adjendings'].map(kind=>`<button data-form-mode="${kind}" aria-pressed="${mode===kind}">${t(modeTitle(kind))}</button>`).join('')}</div>`:''}
+  el.innerHTML=`${inputFamily&&!session.question?`<div class="form-mode-controls" role="group" aria-label="${t('Exercise type')}">${['verbforms','cases','adjendings'].map(kind=>`<button data-form-mode="${kind}" aria-pressed="${mode===kind}">${t(modeTitle(kind))}</button>`).join('')}</div>`:''}
    ${session.question?'':studyFilterMarkup(questionWords,ctx.store,status,pos,filterOpen,nominalSelectors)}
    ${mode==='verbforms'&&!session.question?`<div class="grammar-selectors"><label>${t('Form')}<select id="grammar-tense">${options(VERB_FORMS,tenseLabel)}</select></label><label>${t('Person')}<select id="grammar-person">${options(['ich','du','er','wir','ihr','sie'],person=>localizedPersonLabel(person,getLocale(),true))}</select></label></div>`:''}
 

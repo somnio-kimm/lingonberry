@@ -5,9 +5,20 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {chromium} from 'playwright';
 import {startServer} from './dev-server.mjs';
+import {verifyPinnedSearch} from './browser-study-helpers.mjs';
 const server=await startServer(),directory=join(tmpdir(),'study-design-contract');let browser;
 const properties=['fontSize','fontWeight','color','backgroundColor','padding','borderRadius','borderWidth'];
 const measure=(page,selector,keys=properties)=>page.locator(selector).first().evaluate((node,keys)=>{const style=getComputedStyle(node);return Object.fromEntries(keys.map(key=>[key,style[key]]));},keys);
+const filterTogglePosition=summary=>summary.evaluate(node=>{
+ const bounds=node.getBoundingClientRect();
+ const chevron=node.querySelector('.filter-fold-chevron').getBoundingClientRect();
+ return {
+  open:node.parentElement.open,
+  height:bounds.height,
+  x:chevron.left+chevron.width/2-bounds.left,
+  y:chevron.top+chevron.height/2-bounds.top,
+ };
+});
 try{
  browser=await chromium.launch({headless:true});const page=await browser.newPage(),errors=[];page.on('pageerror',error=>errors.push(error.message));await page.goto(`http://127.0.0.1:${server.address().port}`);await page.waitForFunction(()=>document.documentElement.dataset.catalogState==='ready');await mkdir(directory,{recursive:true});let checks=0;const selectorMeasurements=new Map();
  for(const language of ['de','zh'])for(const width of [390,1024])for(const theme of ['light','dark'])for(const locale of ['en','ko']){
@@ -51,6 +62,16 @@ try{
   assert.equal(await page.locator('[data-related-list] .wl-row').count(),1);
   assert.equal(await page.locator('#feature [data-root-list] :is(details,summary,a)').count(),0);await page.locator('[data-related-list] .wl-row').waitFor({state:'visible'});assert.match(await page.locator('.study-reference-words-title').innerText(),locale==='ko'?/^관련 단어 \(1\)/u:/^Related Words \(1\)/u);await page.locator('[data-root-word=audience]').click();assert.equal(await page.evaluate(()=>window.openedRootWord),'audience');
   const buttons=await page.locator('[data-answer-mode]').evaluateAll(nodes=>nodes.map(n=>({width:n.getBoundingClientRect().width,height:n.getBoundingClientRect().height,font:getComputedStyle(n).fontSize})));assert.ok(Math.abs(buttons[0].width-buttons[1].width)<=.5);assert.ok(buttons.every(b=>b.height>=44&&b.font==='14px'),JSON.stringify({language,width,theme,buttons}));
+  for(const selector of ['#feature .study-search-filters','main > .study-filter-panel','.wrong-filter-panel']){
+   const summary=page.locator(selector+' summary');
+   const before=await filterTogglePosition(summary);
+   await summary.click();
+   const after=await filterTogglePosition(summary);
+   assert.equal(after.open,!before.open);
+   assert.notEqual(after.height,before.height);
+   assert.ok(Math.abs(after.x-before.x)<.5&&Math.abs(after.y-before.y)<.5,JSON.stringify({selector,language,width,theme,locale,before,after}));
+   await summary.click();
+  }
   await page.locator('#feature .study-search-filters summary').click();
   const filterStyle=['fontFamily','fontSize','fontWeight','padding','minHeight','borderRadius'];
   const rootTag=await measure(page,'#feature [data-root-kind=all]',filterStyle);
@@ -84,6 +105,8 @@ try{
   await search.fill('audial');
   assert.equal(await page.locator('[data-morpheme]').count(),0);
   await search.fill('aud');
+  assert.equal(await page.locator('main h2').count(),0);
+  await verifyPinnedSearch(page,search);
   assert.equal(await page.locator('[data-practice-family]').count(),0);
   assert.equal(await page.locator('[data-root-view],[data-answer-mode],[data-submit],.vocab-question').count(),0);
   await page.locator('main').screenshot({path:join(directory,`root-reference-${legacy?'legacy':'current'}-${width}-${theme}.png`)});

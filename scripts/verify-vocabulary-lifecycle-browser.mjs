@@ -11,7 +11,7 @@ try{
    const words=[word('a'),word('b')],questions=words.map(word=>({id:word.id,mode,word,locale:'ko',type:'noun',prompt:mode==='vocabinput'?word.studyMeaning:word.lemma,answer:mode==='vocabinput'?'das '+word.lemma:word.studyMeaning,options:words.map(option=>({id:option.id,text:option.studyMeaning,type:'noun'}))}));
    window.vocabularyRecords=[];window.vocabularyPoolBuilds=0;window.vocabularySpeech=[];window.vocabularyFeedback=[];
    const host=document.querySelector('main');window.disposeVocabulary=renderVocabularyView(host,{
-    mode,language:'de',locale:()=> 'ko',labels:{title:'Quiz',listen:'Listen',answer:'Answer',correct:'Correct',incorrect:'Wrong',submit:'Submit',skip:'Skip',next:'Next',empty:'Empty',audioError:'Unavailable'},
+    mode,language:'de',locale:()=> 'ko',labels:{listen:'Listen',answer:'Answer',correct:'Correct',incorrect:'Wrong',submit:'Submit',skip:'Skip',next:'Next',empty:'Empty',audioError:'Unavailable'},
     words:({pos})=>words.filter(word=>pos==='all'||word.id===pos),createPool:filtered=>{window.vocabularyPoolBuilds++;return{choose:previous=>questions.find(q=>filtered.includes(q.word)&&q.id!==previous)||questions.find(q=>filtered.includes(q.word))};},
     filters:()=>'<details class="filter-fold"><summary>Filters</summary><button data-tag="b">B</button><button data-tag="all">All</button></details>',
     answerCorrect:(q,value)=>value===(mode==='vocabinput'?q.answer:q.word.id),spokenWord:q=>q.word.lemma,

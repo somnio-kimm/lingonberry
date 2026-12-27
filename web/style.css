@@ -46,7 +46,17 @@
 /* One filter rhythm and typography for Study, Word List, Root Families and Review. */
 :root body .filter-fold--combined{margin:12px 0 0;line-height:1.55}
 :root body .filter-fold--combined + *{margin-top:16px}
-:root body .filter-fold--combined .filter-fold-sum--combined{min-height:var(--study-control-height);font:inherit}
+:root body .filter-fold--combined .filter-fold-sum--combined{
+ min-height:var(--study-control-height);font:inherit;flex-direction:column;align-items:stretch;
+ padding-inline-end:var(--filter-chevron-inset,14px)
+}
+.filter-fold-sum-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.filter-fold-chevron{
+ box-sizing:content-box;width:7px;height:7px;flex:none;
+ border-right:2px solid var(--secondary);border-bottom:2px solid var(--secondary);
+ opacity:.75;transform:rotate(45deg);transition:transform .2s ease
+}
+.filter-fold[open] .filter-fold-chevron{transform:rotate(-135deg)}
 :root body .filter-fold--combined[open] .filter-fold-sum-picks{display:none}
 :root body .filter-fold--combined .filter-fold-k--panel{font-size:var(--study-control-font-size);font-weight:700}
 :root body .filter-fold--combined .filter-fold-body{padding:0 12px 12px}

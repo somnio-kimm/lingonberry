@@ -205,9 +205,6 @@ input{font:inherit;border:none;outline:none}
   list-style:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .filter-fold-sum::-webkit-details-marker{display:none}
 .filter-fold-sum::marker{content:''}
-.filter-fold-sum::after{content:'';width:7px;height:7px;margin-left:auto;flex-shrink:0;border-right:2px solid var(--text2);
-  border-bottom:2px solid var(--text2);transform:rotate(45deg);transition:transform .2s ease;opacity:0.75}
-.filter-fold[open] .filter-fold-sum::after{transform:rotate(-135deg);margin-top:3px}
 .filter-fold-k{font-size:12px;font-weight:600;color:var(--text2);letter-spacing:-0.01em;flex-shrink:0}
 .filter-fold-v{color:var(--text);font-weight:600;text-align:right;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .filter-fold-body{padding:0 10px 4px}
@@ -216,11 +213,6 @@ input{font:inherit;border:none;outline:none}
 .filter-fold--combined{margin-top:10px;margin-bottom:0}
 /* Space between wrong-book filter and first card */
 .filter-fold--combined + .card{margin-top:16px}
-.filter-fold-sum--combined{flex-direction:column;align-items:stretch;gap:10px;position:relative;padding-right:32px}
-.filter-fold-sum--combined::after{position:absolute;right:14px;top:50%;margin-left:0;margin-top:0;
-  transform:translateY(-50%) rotate(45deg)}
-.filter-fold[open] .filter-fold-sum--combined::after{transform:translateY(-50%) rotate(-135deg)}
-.filter-fold-sum-head{display:flex;align-items:center;justify-content:space-between;min-height:0}
 .filter-fold-k--panel{font-size:14px;font-weight:700;color:var(--text);letter-spacing:-0.02em}
 .filter-fold-sum-picks{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;padding-right:4px;align-items:baseline}
 .filter-fold-pick-l{font-size:12px;font-weight:600;color:var(--text2);line-height:1.35}
@@ -573,8 +565,6 @@ html[data-theme="dark"] .hsk-load-mask{background:rgba(28,28,30,0.55)}
 .wrong-py-cols{max-width:100%;overflow-x:auto;}
 
 /* Meaning-to-word and word-to-meaning vocabulary tests. */
-.vocab-quiz-header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
-.vocab-quiz-header .section-title{margin:0}
 .vocab-question{text-align:center}
 .vocab-instruction,.vocab-input-note{font-size:13px;line-height:1.4;color:var(--muted,var(--text2));margin:12px 0}
 .vocab-prompt{font-size:24px;font-weight:600;line-height:1.5;overflow-wrap:anywhere;margin:16px 0}

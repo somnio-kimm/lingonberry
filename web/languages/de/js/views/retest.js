@@ -34,7 +34,8 @@ export function renderRetest(el,ctx){
    });
    return;
   }
-  const item=session.items[session.index];el.innerHTML=`<div class='retest-progress' role='status'>${t('Question')} ${session.index+1} / ${session.items.length}</div><div id='retest-question' data-review-mode='${item.mode}' data-review-id='${e(item.question.id)}'></div>`;
+  const item=session.items[session.index],mode=modeLabels[item.mode];
+  el.innerHTML=`<div class='retest-progress' role='status'>${t('Question')} ${session.index+1} / ${session.items.length}${mode?` · ${e(t(mode))}`:''}</div><div id='retest-question' data-review-mode='${item.mode}' data-review-id='${e(item.question.id)}'></div>`;
   const advance=()=>{if(advanceRetest(session)){ctx.haptic();draw();window.scrollTo(0,0);}};
   const options={
    question:item.question,onAnswer:(correct,input)=>recordRetestResult(session,{correct,input}),

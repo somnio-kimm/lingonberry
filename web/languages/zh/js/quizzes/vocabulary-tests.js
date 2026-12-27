@@ -12,7 +12,7 @@ export function renderVocabularyTest(el,mode,session={}){
  const pool=Store.activeWords;
  return renderVocabularyView(el,{
   mode,language:'zh',inputLanguage:'zh-CN',locale:()=>Store.uiLang,
-  labels:{title:t('mode_'+mode),listen:t('listenWord'),answer:t('yourAnswer'),correct:t('retestCorrect'),incorrect:t('retestIncorrect'),submit:t('submit'),skip:t('skip'),next:t('nextQ'),empty:t('vocabEmpty'),audioError:t('chineseSpeechUnavailable')},
+  labels:{listen:t('listenWord'),answer:t('yourAnswer'),correct:t('retestCorrect'),incorrect:t('retestIncorrect'),submit:t('submit'),skip:t('skip'),next:t('nextQ'),empty:t('vocabEmpty'),audioError:t('chineseSpeechUnavailable')},
   words:({status,pos})=>filterByStudyStatus(filterByPosTag(pool,pos),status),
   createPool:(words,locale)=>createVocabularyPool(mode,words,locale,'vocabulary',{meaningWords:Store.words}),
   filters:({status,pos})=>wordlistCombinedFilterMarkup(filterByPosTag(pool,pos),status,filterByStudyStatus(pool,status),pos),

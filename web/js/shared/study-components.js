@@ -6,7 +6,8 @@ export function renderStudySearch({id,value='',label='Search',controls='',afterI
  return `<div class="card study-search">${controls}<input id="${e(id)}" class="input-field" type="search" inputmode="text" enterkeyhint="search" placeholder="${e(label)}" aria-label="${e(label)}" value="${e(value)}" autocomplete="off" autocapitalize="none">${afterInput}</div>`;
 }
 export function renderStudySearchWithFilters({id,value,label,filters}){
- return renderStudySearch({id,value,label,afterInput:`<div class="study-search-filters">${filters}</div>`});
+ const card=renderStudySearch({id,value,label,afterInput:`<div class="study-search-filters">${filters}</div>`});
+ return `<div class="study-search-dock">${card}</div>`;
 }
 /** Use native disclosure so opening a clue preserves the answer field and keyboard state. */
 export function renderStudyHint({label,body,summaryId}){
@@ -88,9 +89,6 @@ export function renderStudyTabs({label,options,selected,attribute,variant='form'
  if(!['form','listening'].includes(variant))throw new Error('Unknown study tabs variant');
  return `<div class="${variant==='listening'?'listening-mode-controls':'form-mode-controls'}" role="group" aria-label="${e(label)}">${options.map(({value,label})=>`<button type="button" ${variant==='listening'?'class="btn-small" ':''}${attribute}="${e(value)}" aria-pressed="${selected===value}">${e(label)}</button>`).join('')}</div>`;
 }
-export function renderStudyQuizHeader({title}){
- return `<div class="vocab-quiz-header"><div class="section-title">${e(title)}</div></div>`;
-}
 export function renderStudyReferenceHeading({word,origin}){
  return `<header class="study-reference-header"><h3 class="study-reference-heading">${e(word)}</h3>${origin?`<p class="study-reference-origin root-origin">${e(origin)}</p>`:''}</header>`;
 }
@@ -118,7 +116,7 @@ export function renderStudyTagFilterGroup({title,options,selected,attribute}){
 }
 
 export function renderStudyFilterPanel({title,open=false,picks='',body,panelClass='study-filter-panel'}){
- return `<details class="filter-fold filter-fold--combined ${e(panelClass)}" ${open?'open':''}><summary class="filter-fold-sum filter-fold-sum--combined"><div class="filter-fold-sum-head"><span class="filter-fold-k filter-fold-k--panel">${e(title)}</span></div>${picks?`<div class="filter-fold-sum-picks">${picks}</div>`:''}</summary><div class="filter-fold-body filter-fold-split">${body}</div></details>`;
+ return `<details class="filter-fold filter-fold--combined ${e(panelClass)}" ${open?'open':''}><summary class="filter-fold-sum filter-fold-sum--combined"><div class="filter-fold-sum-head"><span class="filter-fold-k filter-fold-k--panel">${e(title)}</span><span class="filter-fold-chevron" aria-hidden="true"></span></div>${picks?`<div class="filter-fold-sum-picks">${picks}</div>`:''}</summary><div class="filter-fold-body filter-fold-split">${body}</div></details>`;
 }
 
 /** Shared Study filters for status and part of speech. Extra controls use the same panel. */

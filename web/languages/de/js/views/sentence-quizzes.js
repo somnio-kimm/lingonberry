@@ -47,7 +47,7 @@ function renderSentenceQuiz(el,ctx,mode,session={}) {
  }
  function draw() {
   if(destroyed)return;childCleanup();generation++;
-  el.innerHTML=`<div class="sentence-quiz-header"><div class="section-title">${t(mode==='cloze'?'Cloze':'Sentence scramble')}</div></div>${filterMarkup()}<div data-sentence-body></div>`;bindFilters();
+  el.innerHTML=`${filterMarkup()}<div data-sentence-body></div>`;bindFilters();
   const host=el.querySelector('[data-sentence-body]');if(!question){host.innerHTML=`<section class="panel empty-wrong quiz-after-filter"><p>${t('No sentence questions are available at this level.')}</p></section>`;return;}
   const sentence=question.example.de,show=mode==='cloze'||ctx.store.state.preferences[mode+'ShowTranslation'],tiles=projectScrambleTiles(chosen,pool,tile=>tile.text);
   const view={...question,mode,answer:mode==='scramble'?sentence:question.answer,locale:question.locale||question.word.studyExplanationLanguage||getLocale(),sentence,focus:{start:question.start,text:question.answer},translationFocus:readQuestionTranslationFocus(question),correctOption:String(options.findIndex(option=>option.text===question.answer)),options:options.map((option,index)=>({...option,id:String(index),meaning:wordMeaning(option.word)})),tokens:tiles.tokens,pool:tiles.pool};
