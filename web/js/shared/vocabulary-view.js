@@ -46,7 +46,8 @@ export function renderVocabularyView(host,config,session={}){
   if(!alive)return;
   typing?.destroy();typing=undefined;stopAudio();
   const checked=!!feedback;
-  const audio=`<button type="button" class="word-listen" id="vocab-listen" data-quiz-speak aria-label="${e(labels.listen)}">🔊</button>`;
+  const canSpeak=question&&config.canSpeakWord?.(question)!==false;
+  const audio=`<button type="button" class="word-listen" id="vocab-listen" data-quiz-speak aria-label="${e(labels.listen)}" ${canSpeak?'':'disabled'}>🔊</button>`;
   const wordTrigger=markup=>checked&&config.openDetails?`<button type="button" class="vocab-word-trigger" data-open-vocab-word aria-haspopup="dialog">${markup}</button>`:markup;
   const prompt=question&&(!meaning&&!question.collocationId?renderQuizMeaning(question.prompt,question.word):config.renderPrompt?.(question)||e(question.prompt));
   const choiceLabels=meaning&&question?renderQuizMeaningChoices(question.options):[];
@@ -65,7 +66,7 @@ export function renderVocabularyView(host,config,session={}){
    host.querySelectorAll('[data-tag]').forEach(button=>button.onclick=()=>{pos=button.dataset.tag;next();});
   }
   if(!question)return;
-  host.querySelector('#vocab-listen')?.addEventListener('click',()=>speak(config.spokenWord(question)));
+  if(canSpeak)host.querySelector('#vocab-listen')?.addEventListener('click',()=>speak(config.spokenWord(question)));
   const field=host.querySelector('#vocab-answer');if(field)typing=bindTypingAnswer(field,{button:host.querySelector('#vocab-submit'),onChange:value=>input=value,onSubmit:submit,isActive:()=>alive&&!feedback});
   host.querySelectorAll('[data-vocab-option]').forEach(button=>button.onclick=()=>submit(button.dataset.vocabOption));
   const nextButton=host.querySelector('#vocab-next');

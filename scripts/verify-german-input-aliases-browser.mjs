@@ -20,7 +20,28 @@ try{
   const snapshot=await page.evaluate(()=>Object.values(JSON.parse(localStorage.getItem('learn-language.de.progress.v1')).quizAnswers.vocabinput)[0].questionSnapshot);
   assert.deepEqual(snapshot.acceptedAnswers,['der Joghurt','der Jogurt']);assert.equal(snapshot.contentVersion,'4.0.0');
   await page.evaluate(()=>window.aliasPresentation.render('wrong',window.aliasHost));await page.locator('.wrong-entry').waitFor();await page.locator('#retest-filtered').click();
-  await page.locator('#vocab-answer').fill('der Jogurt');await page.locator('#vocab-submit').click();await page.locator('.vocab-answer-cell.correct').waitFor();checks++;
+  await page.locator('#vocab-answer').fill('der Jogurt');await page.locator('#vocab-submit').click();await page.locator('.vocab-answer-cell.correct').waitFor();
+  assert.equal(await page.locator('#vocab-listen').isEnabled(),true);
+  await page.evaluate(locale=>{
+   const app=window.aliasPresentation,host=window.aliasHost;
+   app.setStudy({targetLanguage:'de',explanationLanguage:locale,studyVersion:'4.0.0',entries:[{
+    id:'homograph',word:'umgehen',wordListeningEligible:false,partOfSpeech:'verb',level:'A1',
+    meaning:locale==='en'?'to handle a situation':'상황에 대처하다',
+    example:{text:'Wir müssen mit dem Problem umgehen.',translation:locale==='en'?'We have to deal with the problem.':'우리는 그 문제에 대처해야 한다.'},
+   }]});
+   app.render('wordlist',host);
+  },locale);
+  assert.equal(await page.locator('[data-row-speak]').isDisabled(),true);
+  await page.locator('.wl-main').click();
+  assert.equal(await page.locator('.detail-sheet [data-speak]').isDisabled(),true);
+  assert.equal(await page.locator('.detail-sheet [data-example]').isEnabled(),true);
+  await page.locator('.detail-sheet [data-close]').click();
+  await page.evaluate(()=>window.aliasPresentation.render('flashcards',window.aliasHost));
+  assert.equal(await page.locator('.flashcard-front [data-card-speak]').isDisabled(),true);
+  await page.evaluate(()=>window.aliasPresentation.render('vocabinput',window.aliasHost));
+  await page.locator('#vocab-answer').fill('umgehen');await page.locator('#vocab-submit').click();
+  assert.equal(await page.locator('#vocab-listen').isDisabled(),true);
+  checks++;
  }
- assert.deepEqual(errors,[]);console.log(`Passed ${checks} actual German alias typing/saved-snapshot checks: EN/KO, phone/tablet, light/dark; bare nouns still rejected.`);
+ assert.deepEqual(errors,[]);console.log(`Passed ${checks} actual German alias typing/saved-snapshot checks: EN/KO, phone/tablet, light/dark; bare nouns rejected, ambiguous word audio disabled, sentence audio available.`);
 }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}

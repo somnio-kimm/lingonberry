@@ -1,4 +1,5 @@
 import {ENGLISH_LEVELS,assignEnglishLevel,normaliseEnglishSelection} from '../shared/english-levels.js';
+import {normalizeVocabularyAnswer as normaliseStudyAnswer} from '../shared/vocabulary-spellings.js';
 /** Executable capabilities stay bundled; package definitions/examples are data only. */
 const cefr=['A1','A2','B1','B2','C1','C2'];
 export const studyProfiles=Object.freeze({
@@ -12,7 +13,7 @@ export function matchesStudyLevel(word,selected,profile){
  const level=profile.levels.includes(selected)?selected:profile.levels[0];
  return (profile.id==='en'?assignEnglishLevel(word):word.level)===level;
 }
-export function normaliseStudyAnswer(value){return String(value??'').normalize('NFC').trim().replace(/[’‘]/gu,"'").replace(/\s+/gu,' ');}
+export {normaliseStudyAnswer};
 export function displayStudyWord(word){return word.article?word.article+(/[’']$/u.test(word.article)?'':' ')+word.lemma:word.lemma;}
 export const studySpokenWord=(word,profile)=>profile.id==='ja'&&word.pronunciation?word.pronunciation:displayStudyWord(word);
 export function studyInputAnswers(word,profile){

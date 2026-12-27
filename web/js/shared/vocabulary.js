@@ -2,7 +2,7 @@ import {chooseMeaningDistractors,readChoiceInitial,readChoiceOpening} from './me
 import {shuffle} from './random.js';
 export {shuffle} from './random.js';
 import {collocationQuestions,collocationAnswerCorrect} from './collocations.js';
-import {readVocabularyWord as vocabularyWord,normalizeVocabularySpelling as normalize,collectVocabularySpellings as spellings} from './vocabulary-spellings.js';
+import {readVocabularyWord as vocabularyWord,normalizeVocabularySpelling as normalize,normalizeVocabularyAnswer,collectVocabularySpellings as spellings} from './vocabulary-spellings.js';
 export {vocabularyWord,normalize};
 // Vocabulary-only questions: no external definitions or sentence text is added.
 export const VOCABULARY_MODES = Object.freeze(['vocabinput','vocabmeaning']);
@@ -12,13 +12,10 @@ const glossKeys = text => [...new Set(text.split(/[;；\n]/u).map(vocabularyGlos
 const wordCharacter=/[\p{L}\p{M}\p{N}]/u;
 const cjk=/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
 
-/** Cues may contain usage notes, but a scored recall cue cannot contain an answer. */
-export function hasLeakedVocabularyPrompt(question){
- if(question?.mode!=='vocabinput'||question.collocationId)return false;
- const prompt=normalize(question.prompt).toLowerCase();
- const answers=[...spellings(question.word),...(question.acceptedAnswers??[])];
+function containsVocabularySpelling(value,answers){
+ const prompt=normalizeVocabularyAnswer(value).toLowerCase();
  return answers.some(answer=>{
-  const text=normalize(answer).toLowerCase();
+  const text=normalizeVocabularyAnswer(answer).toLowerCase();
   if(!text)return false;
   const unsegmented=cjk.test(text);
   for(let start=prompt.indexOf(text);start>=0;start=prompt.indexOf(text,start+1)){
@@ -27,6 +24,16 @@ export function hasLeakedVocabularyPrompt(question){
   }
   return false;
  });
+}
+/** Scored cues and choices must not show the target spelling. */
+export function hasLeakedVocabularyPrompt(question){
+ if(!question?.word||question.collocationId)return false;
+ const spellingsOfWord=spellings(question.word);
+ if(question.mode==='vocabinput')return containsVocabularySpelling(question.prompt,[...spellingsOfWord,...(question.acceptedAnswers??[])]);
+ return question.mode==='vocabmeaning'&&(question.options??[]).some(option=>containsVocabularySpelling(option.text,spellingsOfWord));
+}
+function quizChoiceText(word,text){
+ return containsVocabularySpelling(text,spellings(word))?glossText(word.wordInputPrompt)||text:text;
 }
 // Conservative keys for wrong-choice exclusion only; displayed/graded senses stay exact.
 function collectChoiceGlossKeys(text) {
@@ -56,7 +63,8 @@ export function createVocabularyEngine({inputAnswer=vocabularyWord,inputAnswers=
   if(!locales.has(locale)){
    const index=new Map();
    for(const word of inventory){
-    const keys=collectChoiceGlossKeys(vocabularyMeaning(word,locale));
+    const text=vocabularyMeaning(word,locale),choice=quizChoiceText(word,text);
+    const keys=collectChoiceGlossKeys(choice===text?text:text+'\n'+choice);
     for(const spelling of spellings(word)){
      if(!index.has(spelling))index.set(spelling,new Set());
      for(const key of keys)index.get(spelling).add(key);
@@ -74,9 +82,10 @@ function createVocabularyPool(mode, words, locale = 'en', category='vocabulary',
   locale = words.find(word => word.studyExplanationLanguage)?.studyExplanationLanguage || locale;
   if (!VOCABULARY_MODES.includes(mode) || !/^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/.test(locale)) return {all:()=>[],choose:()=>undefined};
   const rows = words.map(word => {
-    const text = vocabularyMeaning(word, locale), type = vocabularyType(word);
-    const keys = glossKeys(text);
-    return { word, text, type, keys, choiceKeys:mode==='vocabmeaning'?collectChoiceGlossKeys(text):keys, signature: keys.slice().sort().join('\u0001'),choiceInitial:mode==='vocabmeaning'?readChoiceInitial(text):'',choiceOpening:mode==='vocabmeaning'?readChoiceOpening(text):'',spellingKeys:mode==='vocabmeaning'?spellings(word):[] };
+    const meaning = vocabularyMeaning(word,locale), type = vocabularyType(word);
+    const text = mode==='vocabmeaning'?quizChoiceText(word,meaning):meaning;
+    const keys = glossKeys(meaning);
+    return { word, text, type, keys, choiceKeys:mode==='vocabmeaning'?collectChoiceGlossKeys(text===meaning?text:meaning+'\n'+text):keys, signature: keys.slice().sort().join('\u0001'),choiceInitial:mode==='vocabmeaning'?readChoiceInitial(text):'',choiceOpening:mode==='vocabmeaning'?readChoiceOpening(text):'',spellingKeys:mode==='vocabmeaning'?spellings(word):[] };
   }).filter(row => row.word.id && vocabularyWord(row.word) && row.text && row.type);
   const groups = new Map(), synonyms = new Map();
   const meanings=mode==='vocabmeaning'?indexMeanings(meaningWords,locale):null;
@@ -98,9 +107,10 @@ function createVocabularyPool(mode, words, locale = 'en', category='vocabulary',
       return hasLeakedVocabularyPrompt(question)?null:question;
     }
     const options = [{ id: word.id, text: row.text, type: row.type, meanings:{en:vocabularyMeaning(word,'en'),ko:vocabularyMeaning(word,'ko')} }];
+    if(containsVocabularySpelling(row.text,row.spellingKeys))return null;
     const blocked = new Set(row.choiceKeys), questionSpellings=new Set(row.spellingKeys);
     for(const spelling of questionSpellings)for(const key of meanings.get(spelling)||[])blocked.add(key);
-    for(const other of chooseMeaningDistractors(groups.get(row.type),{correct:row,blocked,random})){
+    for(const other of chooseMeaningDistractors(groups.get(row.type),{correct:row,blocked,random,eligible:other=>!containsVocabularySpelling(other.text,row.spellingKeys)})){
       options.push({id:other.word.id,text:other.text,type:other.type,meanings:{en:vocabularyMeaning(other.word,'en'),ko:vocabularyMeaning(other.word,'ko')}});
     }
     if (options.length < 2) return null;

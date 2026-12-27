@@ -4,7 +4,7 @@ import {escapeHtml as e,showQuizBurst} from '../../../../js/shared/ui.js';
 import {t,getLocale} from '../core/i18n.js';
 import {studyWords,filterStudyStatus,wordHeading} from '../core/words.js';
 import {createVocabularyPool,vocabularyAnswerCorrect,vocabularyExpectedAnswer} from '../core/vocabulary-tests.js';
-import {createStudyControls,studyFilterMarkup} from './study-components.js';
+import {createStudyControls,studyFilterMarkup,canSpeakGermanWord} from './study-components.js';
 export function renderVocabularyTest(el,ctx,mode,session={}){
  const level=ctx.store.state.preferences.studyLevel,pool=studyWords(ctx.words,level);
  const details=createStudyControls(el,ctx);
@@ -17,6 +17,7 @@ export function renderVocabularyTest(el,ctx,mode,session={}){
   answerCorrect:vocabularyAnswerCorrect,renderPrompt:q=>mode==='vocabinput'||q.collocationId?e(q.prompt):wordHeading(q.word),renderAnswer:q=>e(vocabularyExpectedAnswer(q)),
   learning:q=>({fallbackWord:ctx.words.find(word=>word.id===q.word.id)}),
   openDetails:(q,options)=>details.open(ctx.words.find(word=>word.id===q.word.id)||q.word,undefined,options),
+  canSpeakWord:q=>q.collocationId||canSpeakGermanWord(ctx.words.find(word=>word.id===q.word.id)??q.word),
   spokenWord:q=>q.collocationId?q.phrase:q.word.pos==='noun'&&q.word.article?q.word.article+' '+q.word.lemma:q.word.lemma,
   speak:(text,onError)=>speakGerman(text,()=>{},onError),stopAudio:stopMedia,
   record:(q,_input,correct,{displayInput})=>ctx.store.recordQuizAnswer(mode,q,displayInput,correct,{review:!!session.question}),

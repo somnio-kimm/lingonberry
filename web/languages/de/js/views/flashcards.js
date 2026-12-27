@@ -4,7 +4,7 @@ import {studyLevelLabel} from '../app-definition.js';
 import {escapeHtml as e} from '../../../../js/shared/ui.js';
 import {wordMeaning,sentenceMeaning,t,getLocale} from '../core/i18n.js';
 import {studyWords,wordHeading,filterStudyStatus} from '../core/words.js';
-import {studyFilterMarkup,headwordTypeLabels,germanHeadwordStatus,createStudyControls} from './study-components.js';
+import {studyFilterMarkup,headwordTypeLabels,germanHeadwordStatus,createStudyControls,canSpeakGermanWord} from './study-components.js';
 import {speakGerman} from '../core/media.js';
 
 export function renderFlashcards(el,ctx){
@@ -44,7 +44,7 @@ export function renderFlashcards(el,ctx){
    locale:getLocale(),language:'de',readMeaning:wordMeaning,readTranslation:sentenceMeaning,
    filters:studyFilterMarkup(studyWords(ctx.words,level),ctx.store,state.status,state.pos,state.open,'',{},true),
    bindFilters,
-   renderHeading:wordHeading,
+   renderHeading:wordHeading,canSpeakWord:canSpeakGermanWord,
    renderTags:word=>`<span class="detail-badge detail-badge-hsk">${e(studyLevelLabel(word.cefr))}</span>${headwordTypeLabels(word).map(label=>`<span class="detail-badge detail-badge-pos">${e(label)}</span>`).join('')}`,
    renderExample:example=>`<div class="example-sentence" lang="de">${e(example.de)}</div>`,
    warning:ctx.store.warning?t(ctx.store.warning):'',
