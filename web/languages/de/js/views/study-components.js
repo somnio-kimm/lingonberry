@@ -8,6 +8,7 @@ import { wordType } from '../core/dictionary.js';
 import { studyTypes, wordHeading, filterStudyStatus } from '../core/words.js';
 import { types } from '../core/word-types.js';
 import { speakGerman, stopMedia } from '../core/media.js';
+export const canSpeakGermanWord=word=>!!word&&readWordSenses(word).every(sense=>sense.wordListeningEligible!==false);
 export const statusLabel=status=>t({new:'New',learning:'Learning',mastered:'Mastered'}[status]);
 export const typeLabel=word=>t(types[wordType(word)]||wordType(word));
 export const headwordTypeLabels=word=>[...new Set(readWordSenses(word).map(typeLabel))];
@@ -33,6 +34,7 @@ export function createStudyControls(host,ctx) {
   });
  }
  function speak(word){
+  if(!canSpeakGermanWord(word))return;
   const text=word.pos==='noun'&&word.article?word.article+' '+word.lemma:word.lemma;
   speakWithStatus(text,dialog?.overlay.querySelector('.study-audio-status')||host.querySelector('.study-audio-status'));
  }
@@ -50,7 +52,7 @@ export function createStudyControls(host,ctx) {
    },
    renderExample:example=>`<div class="example-sentence" lang="de">${e(example.text)}</div>`,
    readTranslation:sentenceMeaning,status:germanHeadwordStatus(word,ctx.store),statusAttribute:'data-word-status',
-   speakWord:()=>speak(word),
+   canSpeakWord:canSpeakGermanWord(word),speakWord:()=>speak(word),
    speakExample(text,overlay){
     const message=overlay.querySelector('.study-audio-status');
     message.hidden=true;
