@@ -7,6 +7,7 @@ import {createLexiconQuestions} from '../web/js/shared/lexicon-questions.js';
 import {createReviewContentPolicy} from '../web/js/shared/review-content.js';
 import {readDictionaryMeanings,selectSenseExamples} from '../web/js/shared/word-example.js';
 import {hasClozeTranslationTarget} from '../web/js/shared/cloze-translation.js';
+import {hasLeakedVocabularyPrompt} from '../web/js/shared/vocabulary.js';
 
 test('numbered Japanese meanings display their own translated primary and supplemental examples',()=>{
  const {data:core}=fixture({id:'ja-core',targetLanguage:'ja',entries:[{
@@ -123,4 +124,31 @@ test('word-audio eligibility leaves the sentence in listening practice',()=>{
   examples:[{de:'I read each line carefully.',text:'I read each line carefully.'}]};
  assert.deepEqual(engine.listeningQuestions('listenword',[word]),[]);
  assert.equal(engine.listeningQuestions('listensentence',[word]).length,1);
+});
+
+test('Meaning Quiz uses reviewed wording and withholds choices containing the tested spelling',()=>{
+ const engine=createLexiconQuestions(studyProfiles.ja);
+ for(const [locale,cue,raw] of [
+  ['en','one’s own','one’s own, as in 自らの'],
+  ['ko','자신의','자신의, 自らの로 쓰일 때'],
+ ]){
+  const word={id:'self',lemma:'自ら',pos:'pronoun',studyMeaning:raw,wordInputPrompt:cue};
+  const distractingNote={id:'person',lemma:'本人',pos:'pronoun',studyMeaning:'the person, compare 自ら'};
+  const foil={id:'others',lemma:'他人',pos:'pronoun',studyMeaning:locale==='en'?'other people':'다른 사람'};
+  const q=engine.createVocabularyPool('vocabmeaning',[word,distractingNote,foil],locale).choose(undefined,()=>0);
+  assert.equal(q.word.id,word.id);
+  assert.equal(q.options.find(option=>option.id===word.id).text,cue);
+  assert.ok(q.options.every(option=>!option.text.includes('自ら')));
+  const historical={...q,options:q.options.map(option=>option.id===word.id?{...option,text:raw}:option)};
+  assert.equal(hasLeakedVocabularyPrompt(historical),true);
+  assert.equal(word.studyMeaning,raw);
+ }
+});
+
+test('the Word Input leak guard folds apostrophes exactly as the typed grader does',()=>{
+ const engine=createLexiconQuestions(studyProfiles.en);
+ const word={id:'palm',lemma:"cross someone's palm",pos:'verb',studyMeaning:'Give money, as in cross someone’s palm with silver.'};
+ assert.equal(engine.vocabularyQuestions('vocabinput',[word]).length,0);
+ const [q]=engine.vocabularyQuestions('vocabinput',[{...word,wordInputPrompt:'Give someone money as a payment or inducement.'}]);
+ assert.ok(engine.vocabularyAnswerCorrect(q,'cross someone’s palm'));
 });
