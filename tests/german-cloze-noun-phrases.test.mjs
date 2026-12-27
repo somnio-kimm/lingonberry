@@ -30,6 +30,6 @@ test('explicit indefinite case phrases preserve complete source alternatives',()
 
 test('Store reload and Review preserve the original sentence, focus and article-bearing options',()=>{
  const word=target(),words=[word,...others()],q=clozeQuestions([word])[0],data=new Map(),storage={getItem:k=>data.get(k)||null,setItem:(k,v)=>data.set(k,v)},store=createStore(storage);store.setReviewContent({studyVersion:'1.0.0'});store.recordQuizAnswer('cloze',q,'wrong',false);
- const reopened=createStore(storage);reopened.setReviewContent({studyVersion:'1.0.0'});const rows=wrongEntries([],reopened.state,words,reopened.reviewContent),replay=reviewItems(rows,reviewCatalog(words,rows));assert.equal(replay.items.length,1);const saved=replay.items[0].question;
+ const reopened=createStore(storage);reopened.setReviewContent({studyVersion:'1.0.0'});const rows=wrongEntries([],reopened.state,words,reopened.reviewContent),replay=reviewItems(rows,reviewCatalog(words,rows),words);assert.equal(replay.items.length,1);const saved=replay.items[0].question;
  assert.equal(saved.id,q.id);assert.equal(saved.start,36);assert.equal(saved.example.de,q.example.de);assert.equal(saved.form.withArticle,true);assert.equal(saved.example.de.slice(saved.start,saved.start+saved.answer.length),saved.answer);assert.deepEqual(new Set(clozeOptions(saved,words,()=>.4).map(o=>o.text)),new Set(['des Heiligen Synods','des Mannes','des Freundes','des Lehrers']));
 });

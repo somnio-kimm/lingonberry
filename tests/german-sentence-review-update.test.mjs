@@ -8,7 +8,11 @@ const word={id:'book',lemma:'Buch',cefr:'A1',pos:'noun',article:'das',studyMeani
 const updated={...word,examples:[{de:'Ich lese das Buch.',studyTranslation:'I read the book.',en:'I read the book.'}]};
 const builders={cloze:clozeQuestions,scramble:scrambleQuestions};
 const memory=()=>{const data=new Map();return {getItem:key=>data.get(key)??null,setItem:(key,value)=>data.set(key,String(value)),removeItem:key=>data.delete(key)};};
-function queue(store,words){const rows=wrongEntries([],store.state,words,store.reviewContent);return reviewItems(rows,reviewCatalog(words,rows));}
+const foil={...word,id:'table',lemma:'Tisch',article:'der',meaning_en:['table'],meaning_ko:['탁자']};
+function queue(store,words,inventory=[...words,foil]){
+ const rows=wrongEntries([],store.state,words,store.reviewContent);
+ return reviewItems(rows,reviewCatalog(inventory,rows),inventory);
+}
 for(const mode of ['cloze','scramble'])test(`saved ${mode} keeps its original sentence and results when dictionary examples change`,()=>{
  const storage=memory(),store=createStore(storage);store.setReviewContent({studyVersion:'1.0.0'});store.setWordStatus(word.id,'mastered');
  const oldQuestion=builders[mode]([word])[0];store.recordQuizAnswer(mode,oldQuestion,'wrong',false);
@@ -71,4 +75,17 @@ test('sentence Review heading uses the selected explanation without rewriting th
  const rows=wrongEntries([],store.state,[korean],store.reviewContent);assert.equal(rows[0].word.studyMeaning,'책');
  assert.equal(rows[0].questionSnapshot.word.studyMeaning,'book');assert.equal(queue(store,[korean]).items[0].question.example.de,word.examples[0].de);
  assert.equal(JSON.stringify(store.state.quizAnswers.scramble[q.id]),before);
+});
+
+test('a saved Cloze question without an eligible distractor stays in Review without entering the retest',()=>{
+ const store=createStore(memory()),question=clozeQuestions([word])[0];
+ store.recordQuizAnswer('cloze',question,'wrong',false);
+ const before=JSON.stringify(store.state.quizAnswers.cloze);
+ const rows=wrongEntries([],store.state,[word],store.reviewContent);
+ assert.equal(rows.length,1);
+ const retest=queue(store,[word],[word,{...foil,cefr:'B1'}]);
+ assert.equal(retest.items.length,0);
+ assert.equal(retest.unavailable[0].question.id,question.id);
+ assert.equal(JSON.stringify(store.state.quizAnswers.cloze),before);
+ assert.equal(queue(store,[word]).items.length,1);
 });
