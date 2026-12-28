@@ -6,7 +6,7 @@ The check restores the original Study/Explanation selection and returns to Study
 
 Results report each pair's previous/current version. Japanese English/Korean pairs additionally check concise 車 meanings and full primary-example/translation coverage; German/Chinese check that the retired Collocations Study route is absent.
 
-Launch the signed DEBUG app on a connected, unlocked device with `xcrun devicectl device process launch --device <device> --terminate-existing --console com.somnio.learnlanguage -- --update-installed-language-packages`. Capture `NATIVE_PACKAGE_QA_RESULT` / `NATIVE_PACKAGE_QA_ERROR`. Disconnecting the console may terminate the test app; relaunch normally when finished.
+Launch the signed DEBUG app on a connected, unlocked device with `xcrun devicectl device process launch --device <device> --terminate-existing --console com.somnio.lingonberry -- --update-installed-language-packages`. Capture `NATIVE_PACKAGE_QA_RESULT` / `NATIVE_PACKAGE_QA_ERROR`. Disconnecting the console may terminate the test app; relaunch normally when finished.
 
 Run `node scripts/verify-installed-updates-browser.mjs` to execute the exact embedded native check against old installed Japanese packages. It checks explanation-only updates, current-version reuse, exclusion of uninstalled languages, original preference restoration and unchanged stored progress. The same command body is extracted from the Swift DEBUG block, so the browser test does not maintain another copy.
 
