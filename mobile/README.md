@@ -1,6 +1,6 @@
 # Lingonberry for iPhone and iPad
 
-This is the single unified app wrapper, with bundle identifier `com.somnio.learnlanguage`. It is separate from the retired Chinese/German applications.
+This is the single unified app wrapper, with bundle identifier `com.somnio.lingonberry`. See [TestFlight preparation](../docs/testflight.md) for distribution and the store pages.
 
 ## Build
 
@@ -40,11 +40,10 @@ The CLI uses a scoped override to UUID 14.0.3 under its Xcode-project parser. Th
 
 ## Physical iPad development install
 
-The installed display name is **Lingonberry**. The bundle identifier remains
-`com.somnio.learnlanguage` and existing learner-storage namespaces are retained
-so a rename does not erase installed study progress. Active project/package names,
-web headings and diagnostics use Lingonberry; historical licence credits are not
-rewritten.
+The installed display name is **Lingonberry**. The previous development bundle
+`com.somnio.learnlanguage` has its own app container. Keep that installation on the
+device if you still need its study data. The first install of `com.somnio.lingonberry`
+starts with a separate data container.
 
 After `npm run mobile:sync`, use the connected device identifier from
 `xcrun devicectl list devices` and your Xcode signing team:

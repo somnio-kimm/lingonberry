@@ -11,6 +11,8 @@ Object.assign(texts.ko,{wordCountLabel:'단어',installed:'다운로드됨',notD
 Object.assign(texts.en,{legacyPackage:'Legacy Package — Remove Only'});
 Object.assign(texts.ko,{legacyPackage:'이전 패키지 · 삭제만 가능'});
 Object.assign(texts.en,{
+ privacyPolicy:'Privacy Policy',
+ helpAndSupport:'Help and Support',
  reportReview:'Review Diagnostics',
  reportDisclosure:'If you include these details, they go to Google when the form opens. Write your report above the diagnostics.',
  reportDetailsUnavailable:'Diagnostics are unavailable.',
@@ -18,6 +20,8 @@ Object.assign(texts.en,{
  reportInclude:'Open With Diagnostics',
 });
 Object.assign(texts.ko,{
+ privacyPolicy:'개인정보 처리방침',
+ helpAndSupport:'도움말 및 지원',
  reportReview:'진단 정보 확인',
  reportDisclosure:'진단 정보를 포함하면 양식을 열 때 Google로 전송돼요. 양식에서 진단 정보 위에 오류 내용을 적어 주세요.',
  reportDetailsUnavailable:'진단 정보를 가져올 수 없어요.',
