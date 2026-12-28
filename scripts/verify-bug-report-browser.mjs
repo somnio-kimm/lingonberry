@@ -57,6 +57,25 @@ try{
   }
 
   await mount();
+  for(const [button,file,title] of [
+   ['#set-privacy','privacy',locale==='ko'?'개인정보 처리방침':'Privacy Policy'],
+   ['#set-help','support',locale==='ko'?'도움말 및 지원':'Help and Support'],
+  ]){
+   await page.locator(button).click();
+   const document=page.getByRole('dialog',{name:title});
+   const frame=document.frameLocator('iframe');
+   await frame.locator(`#${locale} h1`).waitFor();
+   assert.equal(await document.locator('iframe').getAttribute('src'),`./${file}.html#${locale}`);
+   assert.ok(await document.evaluate(node=>node.getBoundingClientRect().height<=innerHeight));
+   if(file==='support'){
+    const contact=new URL(await frame.locator('#contact + p a').getAttribute('href'));
+    assert.equal(contact.origin+contact.pathname,BUG_REPORT_FORM);
+    assert.equal(contact.searchParams.get('hl'),'en');
+   }
+   await document.getByRole('button',{name:locale==='ko'?'닫기':'Close'}).click();
+   await document.waitFor({state:'hidden'});
+   assert.equal(await page.locator(button).evaluate(node=>node===window.document.activeElement),true);
+  }
   const first=await review();
   assert.match(first,/Device model: Synthetic device/);
   assert.match(first,/Study language: ja/);
@@ -85,7 +104,7 @@ try{
   await context.close();
   checks++;
  }
- console.log(`Passed ${checks} Bug Report browser scenarios: private preview, focus, cancellation, reviewed prefill and blank form.`);
+ console.log(`Passed ${checks} Settings scenarios: bundled privacy/support pages, focus, bug report preview, reviewed prefill and blank form.`);
 }finally{
  await browser?.close();
  await new Promise(resolve=>server.close(resolve));

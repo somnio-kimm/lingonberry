@@ -5,12 +5,14 @@ import {APP_NAME} from '../web/js/shared/app-config.js';
 import {prepareBugReport} from '../web/js/shared/bug-report.js';
 import {collectBugDiagnostics} from '../web/js/shared/bug-diagnostics.js';
 
-test('web and native installation use Lingonberry without changing the app identity',async()=>{
+test('App Store signing and Capacitor use the same Lingonberry bundle identifier',async()=>{
  const config=JSON.parse(await readFile(new URL('../mobile/capacitor.config.json',import.meta.url),'utf8'));
  const plist=await readFile(new URL('../mobile/ios/App/App/Info.plist',import.meta.url),'utf8');
  const html=await readFile(new URL('../web/index.html',import.meta.url),'utf8');
+ const project=await readFile(new URL('../mobile/ios/App/App.xcodeproj/project.pbxproj',import.meta.url),'utf8');
  assert.equal(APP_NAME,'Lingonberry');assert.equal(config.appName,APP_NAME);
- assert.equal(config.appId,'com.somnio.learnlanguage');
+ assert.equal(config.appId,'com.somnio.lingonberry');
+ assert.deepEqual([...project.matchAll(/PRODUCT_BUNDLE_IDENTIFIER = ([^;]+);/gu)].map(match=>match[1]),[config.appId,config.appId]);
  assert.match(plist,/<key>CFBundleDisplayName<\/key>\s*<string>Lingonberry<\/string>/);
  assert.match(html,/<title>Lingonberry<\/title>/);
 });
